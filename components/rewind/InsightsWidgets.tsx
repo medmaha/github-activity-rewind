@@ -165,7 +165,9 @@ export function InsightsPanel({
                 ) : null}
             </Panel>
 
-            {HighlightCard}
+            <div className="lg:col-span-2">
+                {HighlightCard}
+            </div>
 
             <Panel>
                 <PanelHeader
