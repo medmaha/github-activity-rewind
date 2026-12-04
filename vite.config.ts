@@ -5,6 +5,9 @@ import { imagesOptimizer } from "@vinext/cloudflare/images/images-optimizer";
 
 export default defineConfig({
     envPrefix: ["VITE_", "NEXT_PUBLIC_"],
+    server:{
+        port: 3232
+    },
     plugins: [
         vinext({
             images: { optimizer: imagesOptimizer() },

@@ -7,15 +7,12 @@
     "license": "MIT",
     "author": "Mahammed Touray @github.com/medmaha",
     "scripts": {
-        "dev": "next dev --turbopack",
-        "start": "next start",
-        "build": "next build",
+        "dev": "vite dev --turbopack --port 3232",
+        "start": "vite preview",
+        "build": "vite build",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "dev:vinext": "vite dev --port 3000",
-        "build:vinext": "vite build",
-        "start:vinext": "vite preview --port 3000",
-        "deploy:vinext": "wrangler deploy"
+        "deploy": "wrangler deploy"
     },
     "dependencies": {
         "@radix-ui/react-accordion": "^1.2.20",
