@@ -11,7 +11,9 @@ It is a personal project, not an official GitHub product. It is released under t
 - Builds specific, verifiable story chapters from the contribution calendar, including standout days and busiest months.
 - Shows a data coverage panel that says where each number comes from and how far to trust it.
 - Builds a rule-based developer fingerprint (a five-axis shape plus traits). Every trait shows the rule it passed and the numbers behind it.
-- Generates an optional AI year-in-review, a PNG highlight card, and share captions.
+- Builds a share card straight from your data (persona, three stats chosen for you, your fingerprint radar and a weekly skyline) in a link-preview and a feed-post format, with copy, download and share buttons.
+- Adds an optional AI voice (professional, playful or roast) that rewrites the card's persona and hook and writes an evidence-backed narrative.
+- Writes share captions that match the card, with or without the AI voice.
 - Saves your latest rewind in your browser so you can return to it after a reload.
 - Includes a page where you can inspect and clear the data GithubRewind has saved in that browser.
 - Uses a dark interface inspired by GitHub.
@@ -24,7 +26,7 @@ After you run a rewind, the navigation links take you to:
 | ----------- | --------------------------------------------------------------------------------------------------------------- |
 | `/rewind`   | Profile, activity totals, year-over-year comparison, repositories, languages, achievements, and data coverage   |
 | `/stories`  | Developer fingerprint, then factual chapters computed from the contribution calendar, with links back to GitHub |
-| `/insights` | Optional AI recap, downloadable highlight card, and share captions                                              |
+| `/insights` | Share card (works without AI), optional AI voice, and matching share captions |
 | `/d`        | A view of the saved browser record and a control to clear it                                                    |
 
 ## Run it locally
@@ -69,6 +71,7 @@ GitHub does not expose every kind of activity through one API. What GithubRewind
 - Lines of code is a rough estimate based on repository size, not a count of lines changed during the selected year.
 - Story chapters are calculated from calendar data. They describe patterns in the numbers; they do not explain why those patterns happened.
 - AI insights are generated text and can be inaccurate. Give the recap a read before sharing it.
+- The share card's persona, stats, radar and skyline come from rules over your numbers, not from the AI. The AI only changes the persona and hook wording. The roast tone teases only numbers in your data, but read it before you post.
 
 ## Data and tokens
 
