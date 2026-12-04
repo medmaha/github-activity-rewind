@@ -1,3 +1,4 @@
+import { buildCardContent } from "./card-content";
 import type { AiInsights, RewindData } from "./rewind-types";
 
 export type Platform = "linkedin" | "twitter" | "facebook" | "instagram";
@@ -34,50 +35,54 @@ export const PLATFORMS: Record<
 
 const nf = (n: number) => n.toLocaleString("en-US");
 
-export function buildShareText(data: RewindData, insights: AiInsights, platform: Platform): string {
-    const t = data.totals;
-    const name = data.profile.name ?? data.profile.login;
-    const langs = data.languages.slice(0, 3).map((l) => l.name);
+/**
+ * Captions mirror the card: same persona, same three stats. With an AI voice they use its wording;
+ * without one they are built from the rule-based content, so sharing never waits on the AI.
+ */
+export function buildShareText(
+    data: RewindData,
+    insights: AiInsights | null | undefined,
+    platform: Platform,
+    siteUrl?: string,
+): string {
+    const card = buildCardContent(data, insights);
+    const statLine = card.stats.map((s) => `${s.value} ${s.label}`).join(" · ");
+    const langs = card.languages.slice(0, 3).map((l) => l.name);
+    const caption = insights?.shareCaption?.trim() || card.line;
+    const cta = siteUrl ? `Make yours: ${siteUrl}` : "";
 
     if (platform === "twitter") {
-        const details = [
-            `${data.year} · ${nf(t.commitsThisYear)} commits · ${nf(t.prsMerged)} PRs merged · ${nf(t.repos)} repos · ${nf(t.stars)} stars`,
-            langs.length ? `Top languages: ${langs.join(", ")}` : "",
-        ]
-            .filter(Boolean)
-            .join("\n");
-        const captionLength = Math.max(
-            0,
-            PLATFORMS.twitter.limit - details.length - (insights.shareCaption ? 1 : 0),
-        );
-        const caption = clamp(insights.shareCaption, captionLength);
-        return [details, caption].filter(Boolean).join("\n");
+        const head = `${card.persona} · my ${data.year} on GitHub`;
+        const tail = ["#GithubRewind", cta].filter(Boolean).join(" ");
+        const fixed = [head, statLine, tail].filter(Boolean).join("\n");
+        const room = Math.max(0, PLATFORMS.twitter.limit - fixed.length - 1);
+        const body = clamp(caption, room);
+        return [head, body, statLine, tail].filter(Boolean).join("\n");
     }
 
+    const highlights = insights?.significantAchievements.length
+        ? `🏆 Highlights\n${insights.significantAchievements
+              .slice(0, 3)
+              .map((a) => `• ${a}`)
+              .join("\n")}`
+        : "";
+
     const body = [
-        `${name}'s ${data.year} GithubRewind - ${insights.personaTitle}`,
+        `${card.persona}: my ${data.year} on GitHub`,
         "",
-        insights.yearlyOverview,
+        insights?.yearlyOverview?.trim() || card.line,
         "",
         "📊 By the numbers",
-        `• ${nf(t.commitsThisYear)} commits`,
-        `• ${nf(t.prs)} pull requests (${nf(t.prsMerged)} merged)`,
-        `• ${nf(t.issues)} issues · ${nf(t.reviews)} reviews`,
-        `• ${nf(t.repos)} repositories · ${nf(t.stars)} stars earned`,
-        `• ~${nf(t.estimatedLinesOfCode)} lines of code (estimated)`,
+        ...card.stats.map((s) => `• ${s.value} ${s.label}`),
         ...(langs.length ? [`• Top languages: ${langs.join(", ")}`] : []),
         "",
-        insights.significantAchievements.length
-            ? `🏆 Highlights\n${insights.significantAchievements
-                  .slice(0, 3)
-                  .map((a) => `• ${a}`)
-                  .join("\n")}`
-            : "",
+        highlights,
         "",
-        insights.shareCaption,
+        insights?.shareCaption?.trim() ?? "",
         "",
+        ["#GithubRewind", cta].filter(Boolean).join("  "),
     ]
-        .filter(Boolean)
+        .filter((line, i, all) => line !== "" || all[i - 1] !== "")
         .join("\n")
         .replace(/\n{3,}/g, "\n\n")
         .trim();

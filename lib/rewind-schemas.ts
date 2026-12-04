@@ -37,6 +37,7 @@ export const insightsInputSchema = z.object({
         .max(39)
         .regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/),
     year: yearSchema,
+    tone: z.enum(["professional", "playful", "roast"]).default("playful"),
     facts: z
         .array(
             z.object({

@@ -1,9 +1,22 @@
 import type { InsightFact } from "./insight-facts";
 import type { AiInsights } from "./rewind-types";
 
-export const INSIGHT_SYSTEM_PROMPT = `You write a developer's year-in-review using ONLY the numbered facts supplied by the user.
+export type InsightTone = "professional" | "playful" | "roast";
 
-Voice: a perceptive friend who read the year carefully. Specific, a little wry, warm but never gushing. Short sentences. Say what happened, not what it proves about someone's character. Avoid stock praise and phrases such as "journey", "testament", "passionate", "dedicated", "impressive", "showcase", "leverage", "robust", and "game-changer". No exclamation marks.
+const VOICES: Record<InsightTone, string> = {
+    professional:
+        "Voice: a thoughtful engineering lead writing a retrospective. Precise, calm, specific, quietly proud. Plain words. Safe to post on LinkedIn and to show a manager.",
+    playful:
+        "Voice: a perceptive friend who read the year carefully. Specific, a little wry, warm but never gushing. Short sentences.",
+    roast:
+        "Voice: an affectionate roast between close friends. Dry, teasing, self-aware, funny. Tease only habits and numbers that appear in the facts (a long quiet stretch, contributions on Sundays, one repository that took most of the commits). Never mock skill, intelligence, identity, employer, or anything not in the facts. No insults, no profanity, no cruelty: the person should laugh and want to post it. The caveat stays plain and kind.",
+};
+
+export function insightSystemPrompt(tone: InsightTone = "playful"): string {
+    return `You write a developer's year-in-review using ONLY the numbered facts supplied by the user.
+
+${VOICES[tone]}
+Say what happened, not what it proves about someone's character. Avoid stock praise and phrases such as "journey", "testament", "passionate", "dedicated", "impressive", "showcase", "leverage", "robust", and "game-changer". No exclamation marks.
 
 Rules:
 1. Every claim must be supported by the facts. Never invent numbers, repositories, employers, feelings, or events. Never explain why something happened.
@@ -11,19 +24,23 @@ Rules:
 3. Prefer distinctive details (a standout day, a comeback, a year-over-year change, or a measured pattern) over repeating the biggest totals.
 4. If a fact says the data is limited, mention that once in "caveat" and do not treat missing activity as low effort.
 5. Every significant achievement and growth observation must cite one or more supplied fact IDs.
-6. Growth observations must be specific, supported by the data, and phrased as something worth noticing—not generic advice. Return fewer than two if the facts do not support them.
+6. Growth observations must be specific, supported by the data, and phrased as something worth noticing, not generic advice. Return fewer than two if the facts do not support them.
 
 Return STRICT JSON only, with this shape:
 {
-  "personaTitle": string (max 40 characters, a concise description of the developer's supported activity pattern; never use their username or real name),
-  "headline": string (max 90 characters, based on one distinctive fact),
+  "personaTitle": string (max 40 characters; 2-4 words naming the activity pattern in the facts, like a nickname a friend would give them; never their username or real name; not a stock "The X Y" title),
+  "headline": string (max 90 characters, based on one distinctive fact, written so a stranger would want to read more),
   "yearlyOverview": string (3-4 short sentences),
   "significantAchievements": [{ "text": string (max 130 characters), "facts": ["f3", "f7"] }] (up to 5 items),
   "areasOfGrowth": [{ "text": string (max 130 characters), "facts": ["f2"] }] (0-4 items),
   "codingStyle": string (2-3 sentences about patterns and languages in the facts),
-  "shareCaption": string (max 260 characters, first person, at most 2 emojis, suitable for LinkedIn),
+  "shareCaption": string (max 260 characters, first person, at most 2 emojis, ready to post),
   "caveat": string or null (one sentence about what these numbers cannot tell)
 }`;
+}
+
+/** Kept for callers that predate tones. */
+export const INSIGHT_SYSTEM_PROMPT = insightSystemPrompt("playful");
 
 export function buildInsightPrompt(login: string, year: number, facts: InsightFact[]): string {
     return `Developer: ${login}\nYear: ${year}\n\nFacts:\n${facts.map((fact) => `${fact.id}: ${fact.text}`).join("\n")}`;
