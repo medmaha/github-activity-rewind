@@ -1,4 +1,12 @@
-import { fontString, type FontSpec, type Gradient, type Measure, type Op, type Paint, type Scene } from "./card-scene";
+import {
+    fontString,
+    type FontSpec,
+    type Gradient,
+    type Measure,
+    type Op,
+    type Paint,
+    type Scene,
+} from "./card-scene";
 
 /** Canvas painter for a card scene. Browser only; the layout itself lives in card-scene.ts. */
 
@@ -15,7 +23,14 @@ function rgba(hex: string, alpha: number) {
     return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
-function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+function roundRectPath(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number,
+) {
     const rr = Math.max(0, Math.min(r, w / 2, h / 2));
     ctx.beginPath();
     ctx.moveTo(x + rr, y);
@@ -56,7 +71,8 @@ function paintOp(ctx: CanvasRenderingContext2D, op: Op, avatar: HTMLImageElement
             ctx.fillStyle = op.fill;
             ctx.textAlign = op.align ?? "left";
             ctx.textBaseline = "alphabetic";
-            if ("letterSpacing" in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = `${op.ls ?? 0}px`;
+            if ("letterSpacing" in ctx)
+                (ctx as unknown as { letterSpacing: string }).letterSpacing = `${op.ls ?? 0}px`;
             ctx.fillText(op.s, op.x, op.y);
             break;
         }
@@ -138,7 +154,11 @@ function paintOp(ctx: CanvasRenderingContext2D, op: Op, avatar: HTMLImageElement
     ctx.restore();
 }
 
-export function paintScene(ctx: CanvasRenderingContext2D, scene: Scene, avatar: HTMLImageElement | null) {
+export function paintScene(
+    ctx: CanvasRenderingContext2D,
+    scene: Scene,
+    avatar: HTMLImageElement | null,
+) {
     ctx.clearRect(0, 0, scene.width, scene.height);
     for (const op of scene.ops) paintOp(ctx, op, avatar);
 }

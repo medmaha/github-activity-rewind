@@ -17,8 +17,8 @@ export default function InsightsPage() {
                         <h1 className="text-3xl font-semibold tracking-tight">Insights</h1>
                         <p className="mt-2 text-sm text-muted-foreground">
                             Your share card is ready. Copy it, download it, or add an AI voice to
-                            rewrite its persona and hook, with the evidence behind each line.
-                            Review everything before you post.
+                            rewrite its persona and hook, with the evidence behind each line. Review
+                            everything before you post.
                         </p>
                     </header>
                     <HighlightCard data={data} insights={insights} />

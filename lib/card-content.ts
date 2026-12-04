@@ -92,11 +92,19 @@ export function buildCardContent(data: RewindData, insights?: AiInsights | null)
         }
     }
     if (t.longestStreak >= 7)
-        candidates.push({ value: `${t.longestStreak}d`, label: "longest streak", score: t.longestStreak / 14 });
+        candidates.push({
+            value: `${t.longestStreak}d`,
+            label: "longest streak",
+            score: t.longestStreak / 14,
+        });
     if (busiest >= 10)
         candidates.push({ value: compact(busiest), label: "in your busiest week", score: 0.9 });
     if (t.prsMerged >= 5)
-        candidates.push({ value: compact(t.prsMerged), label: "PRs merged", score: t.prsMerged / 20 });
+        candidates.push({
+            value: compact(t.prsMerged),
+            label: "PRs merged",
+            score: t.prsMerged / 20,
+        });
     if (t.reviews >= 10)
         candidates.push({ value: compact(t.reviews), label: "reviews", score: t.reviews / 25 });
     if (t.stars >= 10)
@@ -108,9 +116,17 @@ export function buildCardContent(data: RewindData, insights?: AiInsights | null)
             score: t.reposCreatedThisYear / 5,
         });
     if (cal && cal.breakdown.commits >= 50)
-        candidates.push({ value: compact(cal.breakdown.commits), label: "commits", score: cal.breakdown.commits / 400 });
+        candidates.push({
+            value: compact(cal.breakdown.commits),
+            label: "commits",
+            score: cal.breakdown.commits / 400,
+        });
     if (t.activeDays >= 20)
-        candidates.push({ value: nf(t.activeDays), label: "days with activity", score: t.activeDays / 120 });
+        candidates.push({
+            value: nf(t.activeDays),
+            label: "days with activity",
+            score: t.activeDays / 120,
+        });
 
     const stats: CardStat[] = [hero];
     for (const c of candidates.sort((a, b) => b.score - a.score)) {

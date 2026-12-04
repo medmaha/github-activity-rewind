@@ -8,8 +8,7 @@ const VOICES: Record<InsightTone, string> = {
         "Voice: a thoughtful engineering lead writing a retrospective. Precise, calm, specific, quietly proud. Plain words. Safe to post on LinkedIn and to show a manager.",
     playful:
         "Voice: a perceptive friend who read the year carefully. Specific, a little wry, warm but never gushing. Short sentences.",
-    roast:
-        "Voice: an affectionate roast between close friends. Dry, teasing, self-aware, funny. Tease only habits and numbers that appear in the facts (a long quiet stretch, contributions on Sundays, one repository that took most of the commits). Never mock skill, intelligence, identity, employer, or anything not in the facts. No insults, no profanity, no cruelty: the person should laugh and want to post it. The caveat stays plain and kind.",
+    roast: "Voice: an affectionate roast between close friends. Dry, teasing, self-aware, funny. Tease only habits and numbers that appear in the facts (a long quiet stretch, contributions on Sundays, one repository that took most of the commits). Never mock skill, intelligence, identity, employer, or anything not in the facts. No insults, no profanity, no cruelty: the person should laugh and want to post it. The caveat stays plain and kind.",
 };
 
 export function insightSystemPrompt(tone: InsightTone = "playful"): string {

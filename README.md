@@ -26,7 +26,7 @@ After you run a rewind, the navigation links take you to:
 | ----------- | --------------------------------------------------------------------------------------------------------------- |
 | `/rewind`   | Profile, activity totals, year-over-year comparison, repositories, languages, achievements, and data coverage   |
 | `/stories`  | Developer fingerprint, then factual chapters computed from the contribution calendar, with links back to GitHub |
-| `/insights` | Share card (works without AI), optional AI voice, and matching share captions |
+| `/insights` | Share card (works without AI), optional AI voice, and matching share captions                                   |
 | `/d`        | A view of the saved browser record and a control to clear it                                                    |
 
 ## Run it locally

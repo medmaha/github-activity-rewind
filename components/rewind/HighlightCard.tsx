@@ -26,7 +26,13 @@ const FORMATS = Object.keys(CARD_SIZES) as CardFormat[];
  * The share card. It works from rules alone (persona and stats come from the fingerprint and the
  * calendar), and the AI voice, when present, only upgrades the persona and hook wording.
  */
-export function HighlightCard({ data, insights }: { data: RewindData; insights?: AiInsights | null }) {
+export function HighlightCard({
+    data,
+    insights,
+}: {
+    data: RewindData;
+    insights?: AiInsights | null;
+}) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const avatarCache = useRef<{ url: string; img: HTMLImageElement | null } | null>(null);
     const drawId = useRef(0);
@@ -45,7 +51,10 @@ export function HighlightCard({ data, insights }: { data: RewindData; insights?:
         setRendering(true);
 
         if (avatarCache.current?.url !== content.avatarUrl) {
-            avatarCache.current = { url: content.avatarUrl, img: await loadAvatar(content.avatarUrl) };
+            avatarCache.current = {
+                url: content.avatarUrl,
+                img: await loadAvatar(content.avatarUrl),
+            };
         }
         if (id !== drawId.current) return; // a newer draw superseded this one
 
@@ -109,7 +118,8 @@ export function HighlightCard({ data, insights }: { data: RewindData; insights?:
         const blob = await toBlob();
         if (!blob) return toast.error("Could not export the card image");
         const file = new File([blob], fileName, { type: "image/png" });
-        if (!navigator.canShare?.({ files: [file] })) return toast.error("Sharing files isn't supported here.");
+        if (!navigator.canShare?.({ files: [file] }))
+            return toast.error("Sharing files isn't supported here.");
         try {
             await navigator.share({
                 files: [file],
@@ -129,7 +139,12 @@ export function HighlightCard({ data, insights }: { data: RewindData; insights?:
                 hint={size.hint}
                 action={
                     <div className="flex flex-wrap items-center gap-2">
-                        <GhButton variant="outline" size="sm" onClick={copyImage} disabled={rendering}>
+                        <GhButton
+                            variant="outline"
+                            size="sm"
+                            onClick={copyImage}
+                            disabled={rendering}
+                        >
                             {copied ? (
                                 <Check className="size-3.5 text-success" />
                             ) : (
@@ -138,7 +153,12 @@ export function HighlightCard({ data, insights }: { data: RewindData; insights?:
                             {copied ? "Copied" : "Copy image"}
                         </GhButton>
                         {canShareFiles ? (
-                            <GhButton variant="outline" size="sm" onClick={share} disabled={rendering}>
+                            <GhButton
+                                variant="outline"
+                                size="sm"
+                                onClick={share}
+                                disabled={rendering}
+                            >
                                 <Share2 className="size-3.5" />
                                 Share
                             </GhButton>
@@ -191,7 +211,11 @@ export function HighlightCard({ data, insights }: { data: RewindData; insights?:
                 <Chip tone={content.aiVoice ? "success" : "default"}>
                     {content.aiVoice ? "AI persona & hook" : "Rule-based persona"}
                 </Chip>
-                <Chip>{content.weeks ? "Full-year fingerprint" : "Limited data: add a token for the fingerprint"}</Chip>
+                <Chip>
+                    {content.weeks
+                        ? "Full-year fingerprint"
+                        : "Limited data: add a token for the fingerprint"}
+                </Chip>
             </div>
         </Panel>
     );
