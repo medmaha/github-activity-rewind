@@ -9,7 +9,7 @@ import {
     rejectCrossOrigin,
     requireJsonContentType,
 } from "@/lib/api-security";
-import { parseInsights, INSIGHT_SYSTEM_PROMPT, buildInsightPrompt } from "@/lib/insight-grounding";
+import { parseInsights, insightSystemPrompt, buildInsightPrompt } from "@/lib/insight-grounding";
 import { insightsInputSchema } from "@/lib/rewind-schemas";
 
 const MAX_REQUEST_BYTES = 24000;
@@ -57,6 +57,19 @@ const INSIGHTS_RESPONSE_SCHEMA = {
     ],
 } as const;
 
+/** Workers AI models answer in either the OpenAI shape (choices) or the legacy shape (response). */
+function modelText(result: unknown): string | null {
+    const r = result as {
+        choices?: { message?: { content?: unknown } }[];
+        response?: unknown;
+    } | null;
+    const content = r?.choices?.[0]?.message?.content;
+    if (typeof content === "string") return content;
+    if (typeof r?.response === "string") return r.response;
+    if (r?.response && typeof r.response === "object") return JSON.stringify(r.response);
+    return null;
+}
+
 export function OPTIONS(request: Request) {
     return apiOptions(request);
 }
@@ -101,17 +114,18 @@ export async function POST(request: Request) {
     try {
         const result = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
             messages: [
-                { role: "system", content: INSIGHT_SYSTEM_PROMPT },
+                { role: "system", content: insightSystemPrompt(input.tone) },
                 { role: "user", content: buildInsightPrompt(input.login, input.year, input.facts) },
             ],
             max_tokens: 1500,
+            temperature: input.tone === "professional" ? 0.5 : 0.85,
             response_format: {
                 type: "json_schema",
                 json_schema: INSIGHTS_RESPONSE_SCHEMA,
             },
         });
 
-        const message = result?.choices?.[0]?.message?.content;
+        const message = modelText(result);
         if (typeof message !== "string" || !message.trim()) {
             return apiJson(
                 { error: "The AI did not return an insights response." },

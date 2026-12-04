@@ -12,24 +12,18 @@ export default function InsightsPage() {
     return (
         <RequireRewind>
             {data ? (
-                <main className="mx-auto max-w-6xl space-y-4 px-4 py-8 sm:px-6 sm:py-12">
+                <main className="mx-auto max-w-6xl space-y-4 px-4 py-8 sm:px-6">
                     <header>
-                        <p className="font-mono text-xs uppercase tracking-widest text-primary">
-                            AI narrative &amp; share
-                        </p>
-                        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Insights</h1>
+                        <h1 className="text-3xl font-semibold tracking-tight">Insights</h1>
                         <p className="mt-2 text-sm text-muted-foreground">
-                            Get a concise read on your activity, with evidence behind each
-                            highlight. Review the narrative before sharing it.
+                            Your share card is ready. Copy it, download it, or add an AI voice to
+                            rewrite its persona and hook, with the evidence behind each line.
+                            Review everything before you post.
                         </p>
                     </header>
-                    <InsightsPanel
-                        data={data}
-                        HighlightCard={
-                            <>{insights && <HighlightCard data={data} insights={insights} />}</>
-                        }
-                    />
-                    {insights && <SharePanel data={data} insights={insights} />}
+                    <HighlightCard data={data} insights={insights} />
+                    <InsightsPanel data={data} />
+                    <SharePanel data={data} insights={insights} />
                 </main>
             ) : null}
         </RequireRewind>
