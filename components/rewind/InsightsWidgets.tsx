@@ -1,10 +1,11 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Brain, Loader2, Sparkles, TrendingUp, Trophy } from "lucide-react";
 import { toast } from "sonner";
 
 import { Panel, PanelHeader, Chip, GhButton } from "./primitives";
 import { buildInsightFacts } from "@/lib/insight-facts";
 import type { InsightsInput } from "@/lib/rewind-schemas";
+import { cn } from "@/lib/utils";
 import type { AiInsights, RewindData } from "@/lib/rewind-types";
 import { useRewindStore } from "@/store/rewind-store";
 
@@ -39,12 +40,58 @@ function isAiInsights(value: unknown): value is AiInsights {
     );
 }
 
-function toInsightsInput(data: RewindData): InsightsInput {
+type Tone = InsightsInput["tone"];
+
+const TONES: { id: Tone; label: string; hint: string }[] = [
+    { id: "professional", label: "Professional", hint: "Calm and precise. Safe for LinkedIn." },
+    { id: "playful", label: "Playful", hint: "A perceptive friend, a little wry." },
+    { id: "roast", label: "Roast", hint: "Affectionate teasing about your own numbers." },
+];
+
+function toInsightsInput(data: RewindData, tone: Tone): InsightsInput {
     return {
         login: data.profile.login,
         year: data.year,
+        tone,
         facts: buildInsightFacts(data),
     };
+}
+
+function ToneSelector({
+    tone,
+    onChange,
+    disabled,
+}: {
+    tone: Tone;
+    onChange: (tone: Tone) => void;
+    disabled?: boolean;
+}) {
+    return (
+        <div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Voice">
+                {TONES.map((t) => (
+                    <button
+                        key={t.id}
+                        type="button"
+                        disabled={disabled}
+                        aria-pressed={tone === t.id}
+                        onClick={() => onChange(t.id)}
+                        className={cn(
+                            "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60",
+                            tone === t.id
+                                ? "border-primary bg-primary/10 text-primary"
+                                : "border-border bg-elevated text-muted-foreground hover:text-foreground",
+                        )}
+                    >
+                        {t.label}
+                    </button>
+                ))}
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+                {TONES.find((t) => t.id === tone)?.hint}
+            </p>
+        </div>
+    );
 }
 
 export function InsightsPanel({
@@ -52,8 +99,9 @@ export function InsightsPanel({
     HighlightCard,
 }: {
     data: RewindData;
-    HighlightCard: ReactNode;
+    HighlightCard?: ReactNode;
 }) {
+    const [tone, setTone] = useState<Tone>("playful");
     const {
         insights,
         insightsStatus,
@@ -70,7 +118,7 @@ export function InsightsPanel({
             const response = await fetch("/api/insights", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(toInsightsInput(data)),
+                body: JSON.stringify(toInsightsInput(data, tone)),
             });
             let result: unknown;
             try {
@@ -110,11 +158,16 @@ export function InsightsPanel({
                         <Brain className="size-5" />
                     </span>
                     <div>
-                        <h3 className="text-sm font-semibold tracking-tight">AI year-in-review</h3>
+                        <h3 className="text-sm font-semibold tracking-tight">Add your voice</h3>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                            Turn your activity into a specific, evidence-backed narrative. Only
-                            bounded facts are sent; no GitHub token or raw activity is included.
+                            Your card is already ready above. AI can rewrite its persona and hook in
+                            your voice, and add a short narrative with the evidence behind every
+                            line. Only bounded facts are sent; no GitHub token or raw activity is
+                            included.
                         </p>
+                        <div className="mt-3">
+                            <ToneSelector tone={tone} onChange={setTone} disabled={loading} />
+                        </div>
                         {insightsError ? (
                             <p className="mt-1.5 text-xs text-destructive">{insightsError}</p>
                         ) : null}
@@ -126,7 +179,7 @@ export function InsightsPanel({
                     ) : (
                         <Sparkles className="size-4" />
                     )}
-                    {loading ? "Thinking…" : "Generate insights"}
+                    {loading ? "Thinking…" : "Add AI voice"}
                 </GhButton>
             </Panel>
         );
@@ -148,6 +201,9 @@ export function InsightsPanel({
                         {loading ? "Thinking…" : "Regenerate"}
                     </GhButton>
                 </div>
+                <div className="mt-3">
+                    <ToneSelector tone={tone} onChange={setTone} disabled={loading} />
+                </div>
                 {insightsError ? (
                     <p className="mt-2 text-xs text-destructive">{insightsError}</p>
                 ) : null}
@@ -165,9 +221,7 @@ export function InsightsPanel({
                 ) : null}
             </Panel>
 
-            <div className="lg:col-span-2">
-                {HighlightCard}
-            </div>
+            {HighlightCard ? <div className="lg:col-span-2">{HighlightCard}</div> : null}
 
             <Panel>
                 <PanelHeader

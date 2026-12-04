@@ -7,12 +7,23 @@ import { PLATFORMS, buildShareText, shareUrl, type Platform } from "@/lib/rewind
 import type { AiInsights, RewindData } from "@/lib/rewind-types";
 import { cn } from "@/lib/utils";
 
-export function SharePanel({ data, insights }: { data: RewindData; insights: AiInsights }) {
+export function SharePanel({
+    data,
+    insights,
+}: {
+    data: RewindData;
+    insights?: AiInsights | null;
+}) {
     const [platform, setPlatform] = useState<Platform>("linkedin");
     const [copied, setCopied] = useState(false);
 
     const text = useMemo(
-        () => buildShareText(data, insights, platform),
+        () => buildShareText(
+                data,
+                insights,
+                platform,
+                typeof window !== "undefined" ? window.location.origin : undefined,
+            ),
         [data, insights, platform],
     );
     const meta = PLATFORMS[platform];
@@ -34,7 +45,7 @@ export function SharePanel({ data, insights }: { data: RewindData; insights: AiI
             <PanelHeader
                 icon={<Share2 className="size-4" />}
                 title="Share your rewind"
-                hint="Platform-tuned captions, ready to paste alongside the highlight card"
+                hint="Captions that match your card. Paste them next to the image."
             />
 
             <div className="flex flex-wrap gap-2">
