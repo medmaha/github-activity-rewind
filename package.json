@@ -7,7 +7,7 @@
     "license": "MIT",
     "author": "Mahammed Touray @github.com/medmaha",
     "scripts": {
-        "dev": "vite dev --turbopack --port 3232",
+        "dev": "vite dev",
         "start": "vite preview",
         "build": "vite build",
         "format": "prettier --write .",
