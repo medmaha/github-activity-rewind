@@ -21,9 +21,9 @@ export function PanelHeader({
     action?: ReactNode;
 }) {
     return (
-        <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h3 className="text-sm font-semibold">{title}</h3>
+                <h3 className="text-sm font-medium text-foreground">{title}</h3>
                 {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
             </div>
             {action}
@@ -41,16 +41,16 @@ export function Chip({
     className?: string;
 }) {
     const tones: Record<string, string> = {
-        default: "border-border bg-elevated text-muted-foreground",
-        primary: "border-primary/40 bg-primary/10 text-primary",
-        success: "border-success/40 bg-success/10 text-success",
-        attention: "border-attention/40 bg-attention/10 text-attention",
-        done: "border-done/40 bg-done/10 text-done",
+        default: "border-transparent bg-elevated text-muted-foreground",
+        primary: "border-transparent bg-primary/15 text-primary",
+        success: "border-transparent bg-success/15 text-success",
+        attention: "border-transparent bg-attention/15 text-attention",
+        done: "border-transparent bg-done/15 text-done",
     };
     return (
         <span
             className={cn(
-                "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs leading-4",
+                "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-4",
                 tones[tone],
                 className,
             )}
@@ -62,9 +62,9 @@ export function Chip({
 
 const BUTTON_VARIANTS = {
     primary:
-        "border-[color-mix(in_srgb,var(--success)_70%,black)] bg-success text-white hover:bg-[color-mix(in_srgb,var(--success)_88%,white)]",
-    outline: "border-border-strong bg-elevated text-foreground hover:bg-secondary",
-    ghost: "border-transparent text-muted-foreground hover:bg-elevated hover:text-foreground",
+        "border-transparent bg-primary text-primary-foreground font-medium hover:bg-primary/90",
+    outline: "border-border-strong bg-transparent text-foreground hover:bg-elevated",
+    ghost: "border-transparent bg-transparent text-muted-foreground hover:bg-elevated hover:text-foreground",
 } as const;
 
 export function GhButton({
@@ -80,9 +80,9 @@ export function GhButton({
         <Button
             variant={variant === "primary" ? "default" : variant}
             className={cn(
-                "border shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "rounded-full border shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 BUTTON_VARIANTS[variant],
-                size === "sm" ? "h-8 px-3" : "h-10 px-4",
+                size === "sm" ? "h-8 px-3.5 text-xs" : "h-10 px-5 text-sm",
                 className,
             )}
             {...props}
@@ -90,7 +90,6 @@ export function GhButton({
     );
 }
 
-/** A toggle in a small group (tone, card format, platform). */
 export function ChoiceButton({
     active,
     className,
@@ -101,10 +100,10 @@ export function ChoiceButton({
             type="button"
             aria-pressed={active}
             className={cn(
-                "cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                "cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                 active
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-elevated text-muted-foreground hover:text-foreground",
+                    ? "border-primary/40 bg-primary/15 text-primary"
+                    : "border-border bg-transparent text-muted-foreground hover:bg-elevated hover:text-foreground",
                 className,
             )}
             {...props}
@@ -112,12 +111,55 @@ export function ChoiceButton({
     );
 }
 
+export function StudioTabs<T extends string>({
+    tabs,
+    value,
+    onChange,
+}: {
+    tabs: { id: T; label: string; count?: number }[];
+    value: T;
+    onChange: (id: T) => void;
+}) {
+    return (
+        <div
+            role="tablist"
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-border bg-inset p-1"
+        >
+            {tabs.map((tab) => {
+                const active = tab.id === value;
+                return (
+                    <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => onChange(tab.id)}
+                        className={cn(
+                            "cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
+                            active
+                                ? "bg-elevated text-foreground"
+                                : "text-muted-foreground hover:text-foreground",
+                        )}
+                    >
+                        {tab.label}
+                        {tab.count !== undefined ? (
+                            <span className="ml-1.5 font-mono text-[11px] text-muted-foreground">
+                                {tab.count}
+                            </span>
+                        ) : null}
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
 export function GhInput({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
     return (
         <Input
             className={cn(
-                "h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground/70",
-                "focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+                "h-10 w-full rounded-xl border border-border bg-input px-3.5 text-sm text-foreground placeholder:text-muted-foreground/70",
+                "focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25",
                 className,
             )}
             {...props}

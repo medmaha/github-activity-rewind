@@ -1,8 +1,5 @@
-/* app/globals.css */
 @import "tailwindcss";
 @config "../tailwind.config.ts";
-
-/* Primer-inspired GitHub dark theme. */
 
 @theme inline {
     --radius-sm: calc(var(--radius) - 4px);
@@ -43,50 +40,50 @@
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
     --font-sans:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+        "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
 
 :root {
-    --radius: 0.375rem;
+    --radius: 0.75rem;
 
-    /* GitHub dark dimmed / default dark palette */
-    --background: #0d1117;
-    --foreground: #e6edf3;
-    --card: #0d1117;
-    --card-foreground: #e6edf3;
-    --elevated: #161b22;
-    --inset: #010409;
-    --popover: #161b22;
-    --popover-foreground: #e6edf3;
+    /* Google AI Studio dark surface hierarchy */
+    --background: #131314;
+    --foreground: #e3e3e3;
+    --card: #1e1f20;
+    --card-foreground: #e3e3e3;
+    --elevated: #282a2c;
+    --inset: #0e0e0f;
+    --popover: #242628;
+    --popover-foreground: #e3e3e3;
 
-    --primary: #2f81f7;
-    --primary-foreground: #ffffff;
-    --secondary: #21262d;
-    --secondary-foreground: #e6edf3;
+    --primary: #8ab4f8;
+    --primary-foreground: #062e6f;
+    --secondary: #282a2c;
+    --secondary-foreground: #e3e3e3;
 
-    --muted: #161b22;
-    --muted-foreground: #8b949e;
-    --accent: #3fb950;
-    --accent-foreground: #ffffff;
+    --muted: #202124;
+    --muted-foreground: #9aa0a6;
+    --accent: #8ab4f8;
+    --accent-foreground: #062e6f;
 
-    --destructive: #f85149;
-    --destructive-foreground: #ffffff;
-    --success: #3fb950;
-    --attention: #d29922;
-    --done: #a371f7;
-    --sponsor: #db61a2;
+    --destructive: #f28b82;
+    --destructive-foreground: #3c0a06;
+    --success: #81c995;
+    --attention: #fdd663;
+    --done: #c58af9;
+    --sponsor: #f28b82;
 
-    --border: #30363d;
-    --border-strong: #484f58;
-    --input: #0d1117;
-    --ring: #2f81f7;
+    --border: #2e3033;
+    --border-strong: #444746;
+    --input: #131314;
+    --ring: #8ab4f8;
 
-    --chart-1: #2f81f7;
-    --chart-2: #3fb950;
-    --chart-3: #d29922;
-    --chart-4: #a371f7;
-    --chart-5: #db6d28;
+    --chart-1: #8ab4f8;
+    --chart-2: #81c995;
+    --chart-3: #fdd663;
+    --chart-4: #c58af9;
+    --chart-5: #f28b82;
 }
 
 @layer base {
@@ -108,5 +105,5 @@
 @utility surface {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xl);
 }

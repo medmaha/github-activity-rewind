@@ -6,9 +6,9 @@ import { useRewindStore } from "@/store/rewind-store";
 import { GhButton } from "./rewind/primitives";
 
 const NAV_LINKS = [
-    { href: "/rewind", label: "Rewind" },
+    { href: "/rewind", label: "Overview" },
     { href: "/stories", label: "Stories" },
-    { href: "/insights", label: "Insights" },
+    { href: "/insights", label: "Share & Recap" },
 ] as const;
 
 export default function TopNav() {
@@ -17,16 +17,27 @@ export default function TopNav() {
     const router = useRouter();
 
     return (
-        <header className="border-b border-border bg-inset">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-                <Link href={data ? "/rewind" : "/"} className="flex items-center gap-2.5">
-                    <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-white">
-                        <Image src="/logo.png" alt="" width={28} height={28} priority />
-                    </span>
-                    <span className="text-sm font-semibold">GitHub Rewind</span>
-                </Link>
+        <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+            <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+                <div className="flex items-center gap-3 min-w-0">
+                    <Link
+                        href={data ? "/rewind" : "/"}
+                        className="flex items-center gap-2.5 shrink-0"
+                    >
+                        <span className="grid size-7 place-items-center overflow-hidden rounded-full bg-white">
+                            <Image src="/logo.png" alt="" width={24} height={24} priority />
+                        </span>
+                        <span className="text-sm font-medium tracking-tight">GitHub Rewind</span>
+                    </Link>
+                    {data ? (
+                        <span className="hidden items-center gap-1.5 rounded-full bg-elevated px-2.5 py-0.5 font-mono text-xs text-muted-foreground sm:inline-flex">
+                            @{data.profile.login} · {data.year}
+                        </span>
+                    ) : null}
+                </div>
+
                 {data ? (
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-2">
                         <nav aria-label="Rewind sections" className="flex items-center gap-1">
                             {NAV_LINKS.map(({ href, label }) => {
                                 const active = pathname === href;
@@ -35,9 +46,9 @@ export default function TopNav() {
                                         key={href}
                                         href={href}
                                         aria-current={active ? "page" : undefined}
-                                        className={`rounded-md px-3 py-2 text-sm transition-colors ${
+                                        className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                                             active
-                                                ? "bg-primary/10 text-primary"
+                                                ? "bg-primary/15 text-primary"
                                                 : "text-muted-foreground hover:bg-elevated hover:text-foreground"
                                         }`}
                                     >
@@ -46,14 +57,14 @@ export default function TopNav() {
                                 );
                             })}
                         </nav>
-                        <GhButton size="sm" onClick={() => router.push("/")}>
-                            New rewind
+                        <GhButton variant="outline" size="sm" onClick={() => router.push("/")}>
+                            Switch
                         </GhButton>
                     </div>
                 ) : pathname !== "/" ? (
                     <Link
                         href="/"
-                        className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
+                        className="rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground"
                     >
                         New rewind
                     </Link>
