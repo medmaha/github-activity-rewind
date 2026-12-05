@@ -1,5 +1,3 @@
-import { ShieldCheck } from "lucide-react";
-
 import { Chip, Panel, PanelHeader } from "./primitives";
 import { COVERAGE_LEVELS, buildCoverage, type CoverageLevel } from "@/lib/coverage";
 import type { RewindData } from "@/lib/rewind-types";
@@ -18,12 +16,11 @@ export function CoveragePanel({ data }: { data: RewindData }) {
     const summary = (Object.keys(COVERAGE_LEVELS) as CoverageLevel[])
         .filter((level) => coverage.counts[level] > 0)
         .map((level) => `${coverage.counts[level]} ${COVERAGE_LEVELS[level].label.toLowerCase()}`)
-        .join(" · ");
+        .join(", ");
 
     return (
         <Panel>
             <PanelHeader
-                icon={<ShieldCheck className="size-4" />}
                 title="Data coverage"
                 hint="Where each number comes from and how far to trust it."
                 action={

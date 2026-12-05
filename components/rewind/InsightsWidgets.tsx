@@ -1,11 +1,10 @@
-import { ReactNode, useState } from "react";
-import { Brain, Loader2, Sparkles, TrendingUp, Trophy } from "lucide-react";
+import { useState } from "react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Panel, PanelHeader, Chip, GhButton } from "./primitives";
+import { Panel, PanelHeader, Chip, ChoiceButton, GhButton } from "./primitives";
 import { buildInsightFacts } from "@/lib/insight-facts";
 import type { InsightsInput } from "@/lib/rewind-schemas";
-import { cn } from "@/lib/utils";
 import type { AiInsights, RewindData } from "@/lib/rewind-types";
 import { useRewindStore } from "@/store/rewind-store";
 
@@ -68,23 +67,16 @@ function ToneSelector({
 }) {
     return (
         <div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Voice">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Tone">
                 {TONES.map((t) => (
-                    <button
+                    <ChoiceButton
                         key={t.id}
-                        type="button"
+                        active={tone === t.id}
                         disabled={disabled}
-                        aria-pressed={tone === t.id}
                         onClick={() => onChange(t.id)}
-                        className={cn(
-                            "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60",
-                            tone === t.id
-                                ? "border-primary bg-primary/10 text-primary"
-                                : "border-border bg-elevated text-muted-foreground hover:text-foreground",
-                        )}
                     >
                         {t.label}
-                    </button>
+                    </ChoiceButton>
                 ))}
             </div>
             <p className="mt-1.5 text-xs text-muted-foreground">
@@ -94,13 +86,7 @@ function ToneSelector({
     );
 }
 
-export function InsightsPanel({
-    data,
-    HighlightCard,
-}: {
-    data: RewindData;
-    HighlightCard?: ReactNode;
-}) {
+export function InsightsPanel({ data }: { data: RewindData }) {
     const [tone, setTone] = useState<Tone>("playful");
     const {
         insights,
@@ -142,7 +128,7 @@ export function InsightsPanel({
                 throw new Error("The insights service returned an invalid response.");
             }
             setInsights(result.insights);
-            toast.success("AI insights generated");
+            toast.success("Summary generated");
         } catch (error) {
             const message = error instanceof Error ? error.message : "Could not generate insights";
             setInsightsError(message);
@@ -153,33 +139,23 @@ export function InsightsPanel({
     if (!insights) {
         return (
             <Panel className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-md bg-elevated text-primary">
-                        <Brain className="size-5" />
-                    </span>
-                    <div>
-                        <h3 className="text-sm font-semibold tracking-tight">Add your voice</h3>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                            Your card is already ready above. AI can rewrite its persona and hook in
-                            your voice, and add a short narrative with the evidence behind every
-                            line. Only bounded facts are sent; no GitHub token or raw activity is
-                            included.
-                        </p>
-                        <div className="mt-3">
-                            <ToneSelector tone={tone} onChange={setTone} disabled={loading} />
-                        </div>
-                        {insightsError ? (
-                            <p className="mt-1.5 text-xs text-destructive">{insightsError}</p>
-                        ) : null}
+                <div>
+                    <h3 className="text-sm font-semibold">AI summary</h3>
+                    <p className="mt-0.5 max-w-2xl text-xs text-muted-foreground">
+                        Optional. Rewrites the card&apos;s title and hook and adds a short written
+                        summary, each line tied to the numbers it comes from. Only a short list of
+                        computed facts is sent, not your token or raw activity.
+                    </p>
+                    <div className="mt-3">
+                        <ToneSelector tone={tone} onChange={setTone} disabled={loading} />
                     </div>
+                    {insightsError ? (
+                        <p className="mt-1.5 text-xs text-destructive">{insightsError}</p>
+                    ) : null}
                 </div>
                 <GhButton onClick={generate} disabled={loading} className="w-full sm:w-auto">
-                    {loading ? (
-                        <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                        <Sparkles className="size-4" />
-                    )}
-                    {loading ? "Thinking…" : "Add AI voice"}
+                    {loading ? <Loader2 className="size-4 animate-spin" /> : null}
+                    {loading ? "Generating…" : "Generate summary"}
                 </GhButton>
             </Panel>
         );
@@ -189,16 +165,10 @@ export function InsightsPanel({
         <div className="grid gap-3 lg:grid-cols-2">
             <Panel className="lg:col-span-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Chip tone="primary">
-                        <Sparkles className="size-3" /> {insights.personaTitle}
-                    </Chip>
+                    <Chip tone="primary">{insights.personaTitle}</Chip>
                     <GhButton variant="ghost" size="sm" onClick={generate} disabled={loading}>
-                        {loading ? (
-                            <Loader2 className="size-3.5 animate-spin" />
-                        ) : (
-                            <Sparkles className="size-3.5" />
-                        )}
-                        {loading ? "Thinking…" : "Regenerate"}
+                        {loading ? <Loader2 className="size-3.5 animate-spin" /> : null}
+                        {loading ? "Generating…" : "Regenerate"}
                     </GhButton>
                 </div>
                 <div className="mt-3">
@@ -207,7 +177,7 @@ export function InsightsPanel({
                 {insightsError ? (
                     <p className="mt-2 text-xs text-destructive">{insightsError}</p>
                 ) : null}
-                <h2 className="mt-3 text-balance text-xl font-semibold tracking-tight sm:text-2xl">
+                <h2 className="mt-3 text-balance text-xl font-semibold sm:text-2xl">
                     {insights.headline}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -221,78 +191,59 @@ export function InsightsPanel({
                 ) : null}
             </Panel>
 
-            {HighlightCard ? <div className="lg:col-span-2">{HighlightCard}</div> : null}
-
             <Panel>
-                <PanelHeader
-                    icon={<Trophy className="size-4" />}
-                    title="Significant achievements"
-                />
+                <PanelHeader title="Highlights" />
                 {insights.significantAchievements.length ? (
-                    <ul className="space-y-2">
+                    <ul className="divide-y divide-border text-sm">
                         {insights.significantAchievements.map((item, i) => (
-                            <li
-                                key={i}
-                                className="flex gap-2.5 rounded-lg bg-(--elevated)/60 px-3 py-2 text-sm"
-                            >
-                                <span className="font-mono text-xs text-success">
-                                    {String(i + 1).padStart(2, "0")}
-                                </span>
-                                <span className="text-muted-foreground">
-                                    {item}
-                                    {insights.achievementEvidence?.[i]?.length ? (
-                                        <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground/75">
-                                            Based on: {insights.achievementEvidence[i]?.join(" ")}
-                                        </span>
-                                    ) : null}
-                                </span>
+                            <li key={i} className="py-2.5 text-muted-foreground first:pt-0">
+                                {item}
+                                {insights.achievementEvidence?.[i]?.length ? (
+                                    <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground/75">
+                                        Based on: {insights.achievementEvidence[i]?.join(" ")}
+                                    </span>
+                                ) : null}
                             </li>
                         ))}
                     </ul>
                 ) : (
                     <p className="text-sm text-muted-foreground">
-                        The available facts did not support a distinct achievement claim.
+                        No highlights could be drawn from these numbers.
                     </p>
                 )}
             </Panel>
 
             <Panel>
-                <PanelHeader icon={<TrendingUp className="size-4" />} title="Areas of growth" />
+                <PanelHeader title="Areas of growth" />
                 {insights.areasOfGrowth.length ? (
-                    <ul className="space-y-2">
+                    <ul className="divide-y divide-border text-sm">
                         {insights.areasOfGrowth.map((item, i) => (
-                            <li
-                                key={i}
-                                className="flex gap-2.5 rounded-lg bg-(--elevated)/60 px-3 py-2 text-sm"
-                            >
-                                <span className="font-mono text-xs text-attention">→</span>
-                                <span className="text-muted-foreground">
-                                    {item}
-                                    {insights.growthEvidence?.[i]?.length ? (
-                                        <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground/75">
-                                            Based on: {insights.growthEvidence[i]?.join(" ")}
-                                        </span>
-                                    ) : null}
-                                </span>
+                            <li key={i} className="py-2.5 text-muted-foreground first:pt-0">
+                                {item}
+                                {insights.growthEvidence?.[i]?.length ? (
+                                    <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground/75">
+                                        Based on: {insights.growthEvidence[i]?.join(" ")}
+                                    </span>
+                                ) : null}
                             </li>
                         ))}
                     </ul>
                 ) : (
                     <p className="text-sm text-muted-foreground">
-                        No specific growth observation is supported by these facts.
+                        No growth areas could be drawn from these numbers.
                     </p>
                 )}
             </Panel>
 
             <Panel className="lg:col-span-2">
-                <PanelHeader icon={<Brain className="size-4" />} title="Coding style" />
+                <PanelHeader title="Coding style" />
                 {insights.codingStyle ? (
                     <p className="text-sm leading-relaxed text-muted-foreground">
                         {insights.codingStyle}
                     </p>
                 ) : (
                     <p className="text-sm text-muted-foreground">
-                        There is not enough evidence to describe a coding style.
+                        Not enough data to describe a coding style.
                     </p>
                 )}
             </Panel>

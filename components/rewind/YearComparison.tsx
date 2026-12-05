@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUp, GitCompareArrows } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
 
 import type { CalendarData, RewindData } from "@/lib/rewind-types";
 import { Chip, Panel, PanelHeader } from "./primitives";
@@ -31,22 +31,22 @@ function ComparisonRow({
         delta === 0
             ? "No change"
             : percent !== null
-              ? `${sign}${nf(delta)} · ${sign}${percent}%`
+              ? `${sign}${nf(delta)} (${sign}${percent}%)`
               : previous === 0
-                ? `+${nf(delta)} · new`
+                ? `+${nf(delta)} (new)`
                 : `${sign}${nf(delta)}`;
 
     return (
-        <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 rounded-lg bg-(--elevated)/60 px-3 py-2.5">
+        <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 py-2.5">
             <span
                 title={`${label}: ${description}`}
                 className="min-w-0 text-sm text-muted-foreground"
             >
                 <span className="block">{label}</span>
-                <span className="block text-[10px] leading-tight">{description}</span>
+                <span className="block text-xs leading-tight">{description}</span>
             </span>
-            <span className="font-mono text-sm tabular-nums">{nf(previous)}</span>
-            <span className="font-mono text-sm tabular-nums">{nf(current)}</span>
+            <span className="text-right font-mono text-sm tabular-nums">{nf(previous)}</span>
+            <span className="text-right font-mono text-sm tabular-nums">{nf(current)}</span>
             <Chip tone={tone}>
                 <TrendIcon className="size-3" />
                 {change}
@@ -63,10 +63,7 @@ export function YearComparison({ data }: { data: RewindData }) {
 
         return (
             <Panel>
-                <PanelHeader
-                    icon={<GitCompareArrows className="size-4" />}
-                    title="Year over year"
-                />
+                <PanelHeader title="Year over year" />
                 <p className="text-sm text-muted-foreground">{message}</p>
             </Panel>
         );
@@ -116,22 +113,21 @@ export function YearComparison({ data }: { data: RewindData }) {
     return (
         <Panel>
             <PanelHeader
-                icon={<GitCompareArrows className="size-4" />}
                 title="Year over year"
                 hint="Contribution calendar totals, compared over matching periods"
             />
-            <div className="mb-2 grid grid-cols-[1fr_auto_auto_auto] gap-3 px-3 text-[10px] uppercase tracking-wider text-muted-foreground">
+            <div className="grid grid-cols-[1fr_auto_auto_auto] gap-3 pb-2 text-xs text-muted-foreground">
                 <span>Metric</span>
-                <span>{data.comparison.year}</span>
-                <span>{data.year}</span>
+                <span className="text-right">{data.comparison.year}</span>
+                <span className="text-right">{data.year}</span>
                 <span>Change</span>
             </div>
-            <div className="space-y-2">
+            <div className="divide-y divide-border border-t border-border">
                 {rows.map((row) => (
                     <ComparisonRow key={row.label} {...row} />
                 ))}
             </div>
-            <p className="mt-3 text-[11px] text-muted-foreground">
+            <p className="mt-3 text-xs text-muted-foreground">
                 {data.year === new Date().getUTCFullYear()
                     ? `Comparing year to date through today with the same dates in ${data.comparison.year}.`
                     : `Comparing full calendar years ${data.comparison.year} and ${data.year}.`}

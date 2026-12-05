@@ -1,5 +1,3 @@
-import { CalendarDays } from "lucide-react";
-
 import { Chip, Panel, PanelHeader } from "./primitives";
 import { buildFingerprint, type FingerprintAxis } from "@/lib/fingerprint";
 import type { RewindData } from "@/lib/rewind-types";
@@ -101,7 +99,6 @@ export function FingerprintPanel({ data }: { data: RewindData }) {
     return (
         <Panel>
             <PanelHeader
-                icon={<CalendarDays className="size-4" />}
                 title="Developer fingerprint"
                 hint="Rule-based, not AI. Every label shows the rule it passed and the numbers behind it."
                 action={<Chip tone="primary">{fp.title}</Chip>}
@@ -127,23 +124,15 @@ export function FingerprintPanel({ data }: { data: RewindData }) {
                         unlock it. The traits on the right use only your totals.
                     </p>
                 )}
-                <ol className="space-y-3">
-                    {fp.traits.map((t, i) => (
-                        <li
-                            key={t.id}
-                            className="rounded-xl border border-border bg-(--elevated)/50 p-4"
-                        >
-                            <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                                Trait {i + 1}
-                            </p>
-                            <h3 className="mt-0.5 text-base font-semibold tracking-tight">
-                                {t.label}
-                            </h3>
-                            <p className="mt-2 text-sm text-foreground">{t.evidence}</p>
+                <ul className="divide-y divide-border">
+                    {fp.traits.map((t) => (
+                        <li key={t.id} className="py-3 first:pt-0">
+                            <h3 className="text-base font-semibold">{t.label}</h3>
+                            <p className="mt-1 text-sm text-foreground">{t.evidence}</p>
                             <p className="mt-1 text-xs text-muted-foreground">Rule: {t.rule}</p>
                         </li>
                     ))}
-                </ol>
+                </ul>
             </div>
         </Panel>
     );
