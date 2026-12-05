@@ -2,18 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-    ExternalLink,
-    GitBranch,
-    Info,
-    KeyRound,
-    Loader2,
-    Search,
-    ShieldCheck,
-} from "lucide-react";
+import { ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { GhButton, GhInput, Chip } from "./primitives";
+import { GhButton, GhInput } from "./primitives";
 import { useRewindStore } from "@/store/rewind-store";
 import { rewindInputSchema } from "@/lib/rewind-schemas";
 import { fetchRewindRaw } from "@/lib/github.api";
@@ -129,7 +121,7 @@ export default function GitHubForm() {
     async function onSubmit(event: React.FormEvent) {
         event.preventDefault();
         if (!username.trim()) {
-            toast.error("Enter a GitHub username first");
+            toast.error("Enter a GitHub username");
             return;
         }
         startLoading();
@@ -154,33 +146,30 @@ export default function GitHubForm() {
                 setShowToken(true);
             }
             setError(message);
-            toast.error(message, { className: "bg-red-500 text-white" });
+            toast.error(message);
         }
     }
 
     return (
-        <form onSubmit={onSubmit} className="surface glow-ring p-4 sm:p-6">
+        <form onSubmit={onSubmit} className="surface p-4 sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                    <GitBranch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <GhInput
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder="github-username"
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        name="github_username"
-                        autoComplete="github_username"
-                        spellCheck={false}
-                        className="pl-9 font-mono"
-                        aria-label="GitHub username"
-                    />
-                </div>
+                <GhInput
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    name="github_username"
+                    autoComplete="username"
+                    spellCheck={false}
+                    className="flex-1 font-mono"
+                    aria-label="GitHub username"
+                />
                 <select
                     value={year}
                     onChange={(e) => setYear(Number(e.target.value))}
                     aria-label="Year"
-                    className="h-10 rounded-lg border border-border-strong bg-(--background)/60 px-3 font-mono text-sm focus-visible:border-primary focus-visible:outline-none"
+                    className="h-10 rounded-md border border-border bg-background px-3 font-mono text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                 >
                     {YEARS.map((y) => (
                         <option key={y} value={y}>
@@ -188,17 +177,13 @@ export default function GitHubForm() {
                         </option>
                     ))}
                 </select>
-                <GhButton type="submit" disabled={loading} className="sm:w-40">
-                    {loading ? (
-                        <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                        <Search className="size-4" />
-                    )}
+                <GhButton type="submit" disabled={loading} className="sm:w-36">
+                    {loading ? <Loader2 className="size-4 animate-spin" /> : null}
                     {loading ? "Analyzing…" : "Run rewind"}
                 </GhButton>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-3">
                 <GhButton
                     type="button"
                     variant="ghost"
@@ -206,37 +191,32 @@ export default function GitHubForm() {
                     onClick={() => setShowToken((v) => !v)}
                     className="px-2"
                 >
-                    <KeyRound className="size-3.5" />
-                    {showToken
-                        ? "Hide token"
-                        : hasOwnToken
-                          ? "Reveal token"
-                          : "Add your token for better analytics"}
+                    {showToken ? "Hide token" : hasOwnToken ? "Show token" : "Use your own token"}
                 </GhButton>
-                <Chip tone={hasOwnToken ? "success" : "primary"}>
-                    {hasOwnToken ? "your token" : "shared token"}
-                </Chip>
+                <span className="text-xs text-muted-foreground">
+                    {hasOwnToken ? "Using your token" : "Using the shared token"}
+                </span>
             </div>
 
             {showToken ? (
-                <div className="mt-3 rounded-xl border border-border-strong bg-(--background)/50 p-3">
+                <div className="mt-3 rounded-md border border-border bg-background p-3">
                     <GhInput
                         autoFocus
                         type="password"
+                        name="github_token"
                         value={token}
                         onChange={(e) => setToken(e.target.value)}
-                        placeholder="github_pat_… fine-grained, read-only"
+                        placeholder="github_pat_… (fine-grained, read-only)"
                         autoComplete="off"
                         className="font-mono"
                         aria-label="GitHub fine-grained personal access token"
                     />
-                    <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
-                        <Info className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                        <span>
-                            Runs use our shared token by default (2 requests per 5 minutes, public
-                            data only). A fine-grained token of your own removes that cap, gives you
-                            GitHub&apos;s higher rate limit (5,000 requests/hour), and includes
-                            activity from private repositories you own.{" "}
+                    <div className="mt-3 space-y-2 text-xs text-muted-foreground">
+                        <p>
+                            The shared token is limited to public data and 2 requests per 5 minutes.
+                            A fine-grained token of your own removes that cap, uses GitHub&apos;s
+                            limit of 5,000 requests per hour, and includes activity from private
+                            repositories you own.{" "}
                             <a
                                 href={NEW_FINE_GRAINED_TOKEN}
                                 target="_blank"
@@ -245,13 +225,10 @@ export default function GitHubForm() {
                             >
                                 Create one <ExternalLink className="size-3" />
                             </a>
-                        </span>
-                    </p>
-                    <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
-                        <Info className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                        <span>
-                            Private <em>contributions</em> only show up if you&apos;ve enabled them
-                            on your profile.{" "}
+                        </p>
+                        <p>
+                            Private <em>contributions</em> only show up if you&apos;ve turned them
+                            on in your profile settings.{" "}
                             <a
                                 href={PRIVATE_CONTRIBUTIONS_DOCS}
                                 target="_blank"
@@ -260,23 +237,23 @@ export default function GitHubForm() {
                             >
                                 How to check <ExternalLink className="size-3" />
                             </a>
-                        </span>
-                    </p>
-                    <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
-                        <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-success" />
-                        Used only for this request, kept in memory, never written to storage or a
-                        database. Use a read-only token and revoke it any time.
-                    </p>
+                        </p>
+                        <p>
+                            The token is used for this request only. It stays in memory and is never
+                            written to storage or a database. Use a read-only token and revoke it
+                            when you&apos;re done.
+                        </p>
+                    </div>
                 </div>
             ) : null}
 
             {internalExhausted ? (
-                <div className="mt-3 rounded-xl border border-attention/40 bg-attention/10 p-3 text-xs">
+                <div className="mt-3 rounded-md border border-attention/40 bg-attention/10 p-3 text-xs">
                     <p className="font-medium text-foreground">
-                        The shared token allows 2 requests per 5 minutes, and yours are used up.
+                        The shared token&apos;s limit of 2 requests per 5 minutes is used up.
                     </p>
                     <p className="mt-1 text-muted-foreground">
-                        Add your own fine-grained token above to continue right away
+                        Add your own token above to continue right away
                         {retryMinutes
                             ? `, or try again in about ${retryMinutes} minute${retryMinutes === 1 ? "" : "s"}.`
                             : "."}
