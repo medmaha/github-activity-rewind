@@ -79,7 +79,7 @@ export default function StoredDataPage() {
                     <Panel>
                         <PanelHeader
                             title="What's saved"
-                            hint="The app currently stores one local-storage record for your latest rewind."
+                            hint="Your latest rewind is cached locally in this browser. | Raw JSON"
                             action={
                                 <GhButton
                                     variant="outline"

@@ -197,7 +197,7 @@ export function buildCoverage(data: RewindData): Coverage {
                   label: "Story chapters and fingerprint",
                   level: "verified",
                   source: "Computed from the contribution calendar",
-                  note: "Describes patterns in the numbers. It does not explain why they happened.",
+                  note: "Derived from your contribution calendar.",
               }
             : {
                   id: "story",

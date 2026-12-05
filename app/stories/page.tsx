@@ -15,8 +15,7 @@ export default function StoriesPage() {
             {data ? (
                 <main className="mx-auto max-w-6xl space-y-4 px-4 py-8 sm:px-6 sm:py-12">
                     <PageTitle title="Stories">
-                        Computed from your contribution calendar. Each chapter links to the activity
-                        on GitHub so you can check it.
+                        Weekly highlights and activity patterns from your contribution calendar.
                     </PageTitle>
                     <FingerprintPanel data={data} />
                     <StoryView data={data} />

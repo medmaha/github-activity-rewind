@@ -22,7 +22,7 @@ export function CoveragePanel({ data }: { data: RewindData }) {
         <Panel>
             <PanelHeader
                 title="Data coverage"
-                hint="Where each number comes from and how far to trust it."
+                hint="Data sources and completeness for this rewind."
                 action={
                     <Chip tone={coverage.mode === "limited" ? "attention" : "success"}>
                         {coverage.headline}

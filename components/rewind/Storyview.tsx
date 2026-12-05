@@ -164,7 +164,7 @@ export function StoryView({ data }: { data: RewindData }) {
         <Panel>
             <PanelHeader
                 title={`Your ${data.year}, in chapters`}
-                hint="Every line below is computed from your contribution calendar, with links to check it on GitHub."
+                hint={`Key moments and weekly patterns across the year. View Mar 4 on GitHub`}
             />
             <Accordion defaultValue={[chapters?.[0].id || "opening"]} type="multiple">
                 {chapters.map((c, i) => (

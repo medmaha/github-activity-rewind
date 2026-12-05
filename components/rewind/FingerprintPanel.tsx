@@ -100,7 +100,7 @@ export function FingerprintPanel({ data }: { data: RewindData }) {
         <Panel>
             <PanelHeader
                 title="Developer fingerprint"
-                hint="Rule-based, not AI. Every label shows the rule it passed and the numbers behind it."
+                hint="Activity shape and traits measured from your contribution calendar."
                 action={<Chip tone="primary">{fp.title}</Chip>}
             />
             <div className="grid gap-6 lg:grid-cols-2">
