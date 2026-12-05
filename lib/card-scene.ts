@@ -13,27 +13,18 @@ export const CARD_SIZES: Record<CardFormat, { w: number; h: number; label: strin
             w: 1200,
             h: 630,
             label: "Link preview",
-            hint: "1200×630 · X, LinkedIn & Facebook links",
+            hint: "1200×630, for links on X, LinkedIn and Facebook",
         },
         portrait: {
             w: 1080,
             h: 1350,
             label: "Feed post",
-            hint: "1080×1350 · Instagram & LinkedIn feed",
+            hint: "1080×1350, for Instagram and LinkedIn feed posts",
         },
     };
 
 export type FontSpec = { size: number; weight: number; mono?: boolean; ls?: number };
 export type Measure = (text: string, font: FontSpec) => number;
-
-export type Gradient = {
-    x1: number;
-    y1: number;
-    x2: number;
-    y2: number;
-    stops: [number, string][];
-};
-export type Paint = string | Gradient;
 
 export type Op =
     | {
@@ -43,7 +34,7 @@ export type Op =
           w: number;
           h: number;
           r?: number;
-          fill?: Paint;
+          fill?: string;
           stroke?: string;
           lw?: number;
           alpha?: number;
@@ -90,7 +81,6 @@ export type Op =
           lw?: number;
           alpha?: number;
       }
-    | { t: "glow"; x: number; y: number; r: number; color: string; alpha: number }
     | { t: "avatar"; x: number; y: number; size: number; initial: string };
 
 export type Scene = { width: number; height: number; ops: Op[] };
@@ -101,8 +91,6 @@ export const fontString = (f: FontSpec) => `${f.weight} ${f.size}px ${f.mono ? M
 
 const C = {
     bg: "#0d1117",
-    bg2: "#10161f",
-    bg3: "#0b1220",
     panel: "#161b22",
     border: "#30363d",
     text: "#f0f6fc",
@@ -113,10 +101,8 @@ const C = {
     amber: "#d29922",
     purple: "#a371f7",
 };
-const ACCENTS = [C.green, C.blue, C.amber];
 
-// --- text helpers ------------------------------------------------------------------------
-
+// Text helpers
 const widthOf = (m: Measure, s: string, f: FontSpec) => m(s, f);
 
 /** Greedy word wrap; the last line gets an ellipsis if the text had to be cut. */
@@ -182,46 +168,12 @@ const fitSingle = (
     return size;
 };
 
-// --- building blocks ---------------------------------------------------------------------
-
+// Building blocks
 type Ctx = { m: Measure; ops: Op[]; W: number; H: number };
 
 function background({ ops, W, H }: Ctx) {
-    ops.push({
-        t: "rect",
-        x: 0,
-        y: 0,
-        w: W,
-        h: H,
-        fill: {
-            x1: 0,
-            y1: 0,
-            x2: W,
-            y2: H,
-            stops: [
-                [0, C.bg],
-                [0.55, C.bg2],
-                [1, C.bg3],
-            ],
-        },
-    });
-    ops.push({
-        t: "glow",
-        x: W * 0.86,
-        y: H * 0.1,
-        r: Math.max(W, H) * 0.42,
-        color: C.blue,
-        alpha: 0.28,
-    });
-    ops.push({
-        t: "glow",
-        x: W * 0.06,
-        y: H * 0.98,
-        r: Math.max(W, H) * 0.34,
-        color: C.green,
-        alpha: 0.14,
-    });
-    ops.push({ t: "rect", x: 20, y: 20, w: W - 40, h: H - 40, r: 28, stroke: C.border, lw: 2 });
+    ops.push({ t: "rect", x: 0, y: 0, w: W, h: H, fill: C.bg });
+    ops.push({ t: "rect", x: 20, y: 20, w: W - 40, h: H - 40, r: 8, stroke: C.border, lw: 2 });
 }
 
 function header(ctx: Ctx, c: CardContent, x: number, y: number, right: number, scale = 1) {
@@ -229,8 +181,8 @@ function header(ctx: Ctx, c: CardContent, x: number, y: number, right: number, s
     const size = 56 * scale;
     ops.push({ t: "avatar", x, y, size, initial: (c.name[0] ?? "?").toUpperCase() });
     const tx = x + size + 18 * scale;
-    const pillFont: FontSpec = { size: 15 * scale, weight: 700, mono: true, ls: 2 };
-    const pillText = `${c.year} REWIND`;
+    const pillFont: FontSpec = { size: 17 * scale, weight: 600 };
+    const pillText = `${c.year} Rewind`;
     const pillW = m(pillText, pillFont) + 36 * scale;
     const maxName = right - pillW - tx - 24;
     const nameSize = fitSingle(m, c.name, { weight: 700 }, maxName, 26 * scale, 16);
@@ -262,9 +214,8 @@ function header(ctx: Ctx, c: CardContent, x: number, y: number, right: number, s
         y: y + (size - ph) / 2,
         w: pillW,
         h: ph,
-        r: ph / 2,
-        fill: "rgba(47,129,247,0.14)",
-        stroke: C.blue,
+        r: 6,
+        stroke: C.border,
         lw: 1.5,
     });
     ops.push({
@@ -273,11 +224,9 @@ function header(ctx: Ctx, c: CardContent, x: number, y: number, right: number, s
         y: y + size / 2 + 5.5 * scale,
         s: pillText,
         size: pillFont.size,
-        weight: 700,
-        mono: true,
-        fill: "#79b8ff",
+        weight: pillFont.weight,
+        fill: C.soft,
         align: "center",
-        ls: pillFont.ls,
     });
     return y + size;
 }
@@ -287,12 +236,10 @@ function eyebrow(ctx: Ctx, c: CardContent, x: number, y: number, scale = 1) {
         t: "text",
         x,
         y,
-        s: `YOUR ${c.year} DEV TYPE`,
-        size: 15 * scale,
-        weight: 700,
-        mono: true,
-        fill: C.green,
-        ls: 3,
+        s: `Your ${c.year} dev type`,
+        size: 18 * scale,
+        weight: 500,
+        fill: C.muted,
     });
 }
 
@@ -316,19 +263,10 @@ function statsRow(
             y,
             w: tileW,
             h,
-            r: 20 * scale,
-            fill: "rgba(22,27,34,0.9)",
+            r: 8,
+            fill: C.panel,
             stroke: C.border,
             lw: 1.5,
-        });
-        ops.push({
-            t: "rect",
-            x: tx + 22 * scale,
-            y: y + h - 14 * scale,
-            w: tileW - 44 * scale,
-            h: 4 * scale,
-            r: 2,
-            fill: ACCENTS[i % 3]!,
         });
         const maxW = tileW - 40 * scale;
         const vs = fitSingle(m, s.value, { weight: 800, mono: true }, maxW, 50 * scale, 22);
@@ -365,7 +303,6 @@ function radar(ctx: Ctx, c: CardContent, cx: number, cy: number, r: number, scal
         const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
         return [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad];
     };
-    ops.push({ t: "glow", x: cx, y: cy, r: r * 1.5, color: C.blue, alpha: 0.18 });
     for (const f of [0.25, 0.5, 0.75, 1])
         ops.push({ t: "poly", pts: axes.map((_, i) => at(i, r * f)), stroke: C.border, lw: 1.5 });
     axes.forEach((_, i) => {
@@ -411,12 +348,10 @@ function languageRows(ctx: Ctx, c: CardContent, x: number, y: number, w: number,
         t: "text",
         x,
         y,
-        s: "TOP LANGUAGES",
-        size: 14 * scale,
-        weight: 700,
-        mono: true,
+        s: "Top languages",
+        size: 17 * scale,
+        weight: 600,
         fill: C.muted,
-        ls: 2,
     });
     const rows = c.languages.slice(0, 5);
     const max = Math.max(1, ...rows.map((l) => l.percent));
@@ -451,7 +386,7 @@ function languageRows(ctx: Ctx, c: CardContent, x: number, y: number, w: number,
             w: Math.max(8 * scale, (l.percent / max) * w),
             h: 8 * scale,
             r: 4,
-            fill: ACCENTS[i % 3]!,
+            fill: C.blue,
         });
     });
 }
@@ -464,12 +399,10 @@ function languageBar(ctx: Ctx, c: CardContent, x: number, y: number, w: number, 
         t: "text",
         x,
         y,
-        s: "TOP LANGUAGES",
-        size: 13 * scale,
-        weight: 700,
-        mono: true,
+        s: "Top languages",
+        size: 16 * scale,
+        weight: 600,
         fill: C.muted,
-        ls: 2,
     });
     const total = langs.reduce((a, l) => a + l.percent, 0) || 1;
     let cur = x;
@@ -572,36 +505,30 @@ function skyline(ctx: Ctx, c: CardContent, x: number, y: number, w: number, h: n
         t: "text",
         x,
         y: top + h + 30 * scale,
-        s: `JAN`,
-        size: 12 * scale,
-        weight: 600,
-        mono: true,
+        s: "Jan",
+        size: 14 * scale,
+        weight: 500,
         fill: C.muted,
-        ls: 2,
     });
     ops.push({
         t: "text",
         x: x + w,
         y: top + h + 30 * scale,
-        s: c.weeks!.length >= 50 ? "DEC" : "TODAY",
-        size: 12 * scale,
-        weight: 600,
-        mono: true,
+        s: c.weeks!.length >= 50 ? "Dec" : "Today",
+        size: 14 * scale,
+        weight: 500,
         fill: C.muted,
         align: "right",
-        ls: 2,
     });
     ops.push({
         t: "text",
         x: x + w / 2,
         y: top + h + 30 * scale,
-        s: "EVERY BAR IS ONE WEEK OF YOUR YEAR",
-        size: 12 * scale,
-        weight: 600,
-        mono: true,
+        s: "Each bar is one week",
+        size: 14 * scale,
+        weight: 500,
         fill: C.muted,
         align: "center",
-        ls: 2,
     });
 }
 
@@ -611,18 +538,16 @@ function footer(ctx: Ctx, x: number, right: number, y: number, host: string, sca
         t: "text",
         x,
         y,
-        s: "GITHUBREWIND",
-        size: 15 * scale,
-        weight: 800,
-        mono: true,
+        s: "GitHub Rewind",
+        size: 17 * scale,
+        weight: 700,
         fill: C.text,
-        ls: 3,
     });
     ops.push({
         t: "text",
         x: right,
         y,
-        s: `Get yours → ${host}`,
+        s: `Make yours at ${host}`,
         size: 16 * scale,
         weight: 600,
         fill: "#79b8ff",
@@ -631,8 +556,7 @@ function footer(ctx: Ctx, x: number, right: number, y: number, host: string, sca
     });
 }
 
-// --- layouts -----------------------------------------------------------------------------
-
+// Layouts
 /** Persona gets the largest size that still leaves room for the hook, never cut with an ellipsis if avoidable. */
 function fitPersona(
     m: Measure,
@@ -703,13 +627,11 @@ function landscape(ctx: Ctx, c: CardContent, host: string) {
             t: "text",
             x: rx + rw / 2,
             y: 124,
-            s: "YOUR FINGERPRINT",
-            size: 13,
-            weight: 700,
-            mono: true,
+            s: "Fingerprint",
+            size: 16,
+            weight: 600,
             fill: C.muted,
             align: "center",
-            ls: 3,
         });
         radar(ctx, c, rx + rw / 2, 294, 100);
     } else {
@@ -782,13 +704,11 @@ function portrait(ctx: Ctx, c: CardContent, host: string) {
             t: "text",
             x: W / 2,
             y: bandTop + 14,
-            s: "YOUR FINGERPRINT",
-            size: 15,
-            weight: 700,
-            mono: true,
+            s: "Fingerprint",
+            size: 17,
+            weight: 600,
             fill: C.muted,
             align: "center",
-            ls: 3,
         });
         radar(ctx, c, W / 2, bandTop + 14 + 104 + r, r, 1.25);
     } else {

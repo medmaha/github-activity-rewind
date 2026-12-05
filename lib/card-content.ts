@@ -57,7 +57,7 @@ export function buildCardContent(data: RewindData, insights?: AiInsights | null)
     const cal = data.calendar;
     const fp = buildFingerprint(data);
 
-    // --- hero + candidates -------------------------------------------------------------
+    // Hero + candidates
     const total = cal ? cal.totalContributions : t.commitsThisYear;
     const hero: CardStat = { value: compact(total), label: cal ? "contributions" : "commits" };
 
@@ -74,7 +74,7 @@ export function buildCardContent(data: RewindData, insights?: AiInsights | null)
             const w = weeks[best]!;
             peak = {
                 index: best,
-                label: `Busiest week · ${monthDay(w.start)}–${monthDay(w.end)} · ${nf(w.total)}`,
+                label: `Busiest week: ${monthDay(w.start)}–${monthDay(w.end)} (${nf(w.total)})`,
             };
         }
     }
@@ -146,7 +146,7 @@ export function buildCardContent(data: RewindData, insights?: AiInsights | null)
         if (!stats.some((s) => s.label === p.label)) stats.push(p);
     }
 
-    // --- words -------------------------------------------------------------------------
+    // Words
     const lead = fp?.traits[0];
     const aiPersona = insights?.personaTitle?.trim();
     const persona = aiPersona || lead?.label || `${data.year} in code`;

@@ -1,12 +1,4 @@
-import {
-    fontString,
-    type FontSpec,
-    type Gradient,
-    type Measure,
-    type Op,
-    type Paint,
-    type Scene,
-} from "./card-scene";
+import { fontString, type FontSpec, type Measure, type Op, type Scene } from "./card-scene";
 
 /** Canvas painter for a card scene. Browser only; the layout itself lives in card-scene.ts. */
 
@@ -15,12 +7,6 @@ export function makeMeasure(ctx: CanvasRenderingContext2D): Measure {
         ctx.font = fontString(font);
         return ctx.measureText(text).width + (font.ls ?? 0) * text.length;
     };
-}
-
-function rgba(hex: string, alpha: number) {
-    const h = hex.replace("#", "");
-    const n = parseInt(h.length === 3 ? h.replace(/./g, "$&$&") : h, 16);
-    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
 function roundRectPath(
@@ -41,14 +27,6 @@ function roundRectPath(
     ctx.closePath();
 }
 
-function toStyle(ctx: CanvasRenderingContext2D, paint: Paint): string | CanvasGradient {
-    if (typeof paint === "string") return paint;
-    const g: Gradient = paint;
-    const grad = ctx.createLinearGradient(g.x1, g.y1, g.x2, g.y2);
-    for (const [at, color] of g.stops) grad.addColorStop(at, color);
-    return grad;
-}
-
 function paintOp(ctx: CanvasRenderingContext2D, op: Op, avatar: HTMLImageElement | null) {
     ctx.save();
     ctx.globalAlpha = "alpha" in op && op.alpha !== undefined ? op.alpha : 1;
@@ -56,7 +34,7 @@ function paintOp(ctx: CanvasRenderingContext2D, op: Op, avatar: HTMLImageElement
         case "rect": {
             roundRectPath(ctx, op.x, op.y, op.w, op.h, op.r ?? 0);
             if (op.fill) {
-                ctx.fillStyle = toStyle(ctx, op.fill);
+                ctx.fillStyle = op.fill;
                 ctx.fill();
             }
             if (op.stroke) {
@@ -115,15 +93,6 @@ function paintOp(ctx: CanvasRenderingContext2D, op: Op, avatar: HTMLImageElement
             }
             break;
         }
-        case "glow": {
-            const g = ctx.createRadialGradient(op.x, op.y, 0, op.x, op.y, op.r);
-            g.addColorStop(0, rgba(op.color, op.alpha));
-            g.addColorStop(1, rgba(op.color, 0));
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = g;
-            ctx.fillRect(op.x - op.r, op.y - op.r, op.r * 2, op.r * 2);
-            break;
-        }
         case "avatar": {
             const radius = 14 * (op.size / 56);
             roundRectPath(ctx, op.x, op.y, op.size, op.size, radius);
@@ -133,10 +102,7 @@ function paintOp(ctx: CanvasRenderingContext2D, op: Op, avatar: HTMLImageElement
                 ctx.drawImage(avatar, op.x, op.y, op.size, op.size);
                 ctx.restore();
             } else {
-                const g = ctx.createLinearGradient(op.x, op.y, op.x + op.size, op.y + op.size);
-                g.addColorStop(0, "#2f81f7");
-                g.addColorStop(1, "#a371f7");
-                ctx.fillStyle = g;
+                ctx.fillStyle = "#21262d";
                 ctx.fill();
                 ctx.font = fontString({ size: op.size * 0.5, weight: 800 });
                 ctx.fillStyle = "#ffffff";
