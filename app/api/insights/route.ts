@@ -84,7 +84,7 @@ const INSIGHTS_RESPONSE_SCHEMA = {
             },
             required: ["linkedin", "twitter", "facebook", "instagram"],
         },
-        caveat: { type: ["string", "null"] },
+        caveat: { type: "string" },
     },
     required: [
         "personaTitle",

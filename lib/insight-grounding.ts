@@ -226,7 +226,7 @@ export function parseInsights(
 
     const achievements = parseItems(output.significantAchievements, 3);
     const growth = parseItems(output.areasOfGrowth, 3);
-    if (achievements.texts.length !== 3 || growth.texts.length !== 3) {
+    if (achievements.texts.length === 0 && growth.texts.length === 0) {
         throw new Error("AI returned an incomplete response.");
     }
     const overview =

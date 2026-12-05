@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Panel, PanelHeader, Chip, ChoiceButton, GhButton } from "./primitives";
+import { Panel, StudioTabs, ChoiceButton, GhButton } from "./primitives";
 import { buildInsightFacts } from "@/lib/insight-facts";
 import { buildCardContent } from "@/lib/card-content";
 import type { InsightsInput } from "@/lib/rewind-schemas";
@@ -17,10 +17,8 @@ function isAiInsights(value: unknown): value is AiInsights {
         typeof output.headline === "string" &&
         typeof output.yearlyOverview === "string" &&
         Array.isArray(output.significantAchievements) &&
-        output.significantAchievements.length === 3 &&
         output.significantAchievements.every((item) => typeof item === "string") &&
         Array.isArray(output.areasOfGrowth) &&
-        output.areasOfGrowth.length === 3 &&
         output.areasOfGrowth.every((item) => typeof item === "string") &&
         typeof output.codingStyle === "string" &&
         typeof output.shareCaption === "string" &&
@@ -129,6 +127,7 @@ function ToneSelector({
 
 export function InsightsPanel({ data }: { data: RewindData }) {
     const [tone, setTone] = useState<Tone>("playful");
+    const [tab, setTab] = useState<"overview" | "highlights" | "coding">("overview");
     const {
         insights,
         insightsStatus,
@@ -177,115 +176,95 @@ export function InsightsPanel({ data }: { data: RewindData }) {
         }
     }
 
-    if (!insights) {
-        return (
-            <Panel className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+    return (
+        <Panel className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <ToneSelector tone={tone} onChange={setTone} disabled={loading} />
+                <GhButton variant="primary" size="sm" onClick={generate} disabled={loading}>
+                    {loading ? <Loader2 className="size-3.5 animate-spin" /> : null}
+                    {loading ? "Generating…" : insights ? "Regenerate" : "Generate"}
+                </GhButton>
+            </div>
+            {insightsError ? <p className="text-xs text-destructive">{insightsError}</p> : null}
+            <StudioTabs
+                tabs={[
+                    { id: "overview", label: "Overview" },
+                    { id: "highlights", label: "Highlights & Growth" },
+                    { id: "coding", label: "Coding Style" },
+                ]}
+                value={tab}
+                onChange={setTab}
+            />
+            {!insights ? (
+                <p className="text-sm text-muted-foreground">
+                    Generate a written recap of your GitHub activity for {data.year}.
+                </p>
+            ) : tab === "overview" ? (
                 <div>
-                    <h3 className="text-sm font-semibold">Written recap</h3>
-                    <p className="mt-0.5 max-w-2xl text-xs text-muted-foreground">
-                        Generate a custom headline and short summary from your stats.
+                    <h2 className="text-balance text-xl font-semibold sm:text-2xl">
+                        {insights.headline}
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                        {insights.yearlyOverview}
                     </p>
-                    <div className="mt-3">
-                        <ToneSelector tone={tone} onChange={setTone} disabled={loading} />
-                    </div>
-                    {insightsError ? (
-                        <p className="mt-1.5 text-xs text-destructive">{insightsError}</p>
+                    {insights.caveat ? (
+                        <p className="mt-3 rounded-md border border-border bg-elevated/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                            <span className="font-medium text-foreground">
+                                A note on the data:{" "}
+                            </span>
+                            {insights.caveat}
+                        </p>
                     ) : null}
                 </div>
-                <GhButton onClick={generate} disabled={loading} className="w-full sm:w-auto">
-                    {loading ? <Loader2 className="size-4 animate-spin" /> : null}
-                    {loading ? "Generating…" : "Generate summary"}
-                </GhButton>
-            </Panel>
-        );
-    }
-
-    return (
-        <div className="grid gap-3 lg:grid-cols-2">
-            <Panel className="lg:col-span-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Chip tone="primary">{insights.personaTitle}</Chip>
-                    <GhButton variant="ghost" size="sm" onClick={generate} disabled={loading}>
-                        {loading ? <Loader2 className="size-3.5 animate-spin" /> : null}
-                        {loading ? "Generating…" : "Regenerate"}
-                    </GhButton>
+            ) : tab === "highlights" ? (
+                <div className="grid gap-6 sm:grid-cols-2">
+                    <section>
+                        <h3 className="text-sm font-medium text-foreground">Highlights</h3>
+                        {insights.significantAchievements.length ? (
+                            <ul className="mt-2 divide-y divide-border text-sm">
+                                {insights.significantAchievements.map((item, i) => (
+                                    <li key={i} className="py-2.5 text-muted-foreground first:pt-0">
+                                        {item}
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="mt-2 text-sm text-muted-foreground">
+                                No highlights could be drawn from these numbers.
+                            </p>
+                        )}
+                    </section>
+                    <section>
+                        <h3 className="text-sm font-medium text-foreground">Areas of growth</h3>
+                        {insights.areasOfGrowth.length ? (
+                            <ul className="mt-2 divide-y divide-border text-sm">
+                                {insights.areasOfGrowth.map((item, i) => (
+                                    <li key={i} className="py-2.5 text-muted-foreground first:pt-0">
+                                        {item}
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="mt-2 text-sm text-muted-foreground">
+                                No growth areas could be drawn from these numbers.
+                            </p>
+                        )}
+                    </section>
                 </div>
-                <div className="mt-3">
-                    <ToneSelector tone={tone} onChange={setTone} disabled={loading} />
-                </div>
-                {insightsError ? (
-                    <p className="mt-2 text-xs text-destructive">{insightsError}</p>
-                ) : null}
-                <h2 className="mt-3 text-balance text-xl font-semibold sm:text-2xl">
-                    {insights.headline}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {insights.yearlyOverview}
-                </p>
-                {insights.caveat ? (
-                    <p className="mt-3 rounded-md border border-border bg-elevated/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-                        <span className="font-medium text-foreground">A note on the data: </span>
-                        {insights.caveat}
-                    </p>
-                ) : null}
-            </Panel>
-
-            <Panel className="flex h-80 min-h-0 flex-col">
-                <PanelHeader title="Highlights" />
-                {insights.significantAchievements.length ? (
-                    <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto text-sm">
-                        {insights.significantAchievements.map((item, i) => (
-                            <li key={i} className="py-2 text-muted-foreground first:pt-0">
-                                {item}
-                                {insights.achievementEvidence?.[i]?.length ? (
-                                    <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground/75">
-                                        Based on: {insights.achievementEvidence[i]?.join(" ")}
-                                    </span>
-                                ) : null}
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p className="min-h-0 flex-1 overflow-y-auto text-sm text-muted-foreground">
-                        No highlights could be drawn from these numbers.
-                    </p>
-                )}
-            </Panel>
-
-            <Panel className="flex h-80 min-h-0 flex-col">
-                <PanelHeader title="Areas of growth" />
-                {insights.areasOfGrowth.length ? (
-                    <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto text-sm">
-                        {insights.areasOfGrowth.map((item, i) => (
-                            <li key={i} className="py-2.5 text-muted-foreground first:pt-0">
-                                {item}
-                                {insights.growthEvidence?.[i]?.length ? (
-                                    <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground/75">
-                                        Based on: {insights.growthEvidence[i]?.join(" ")}
-                                    </span>
-                                ) : null}
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p className="min-h-0 flex-1 overflow-y-auto text-sm text-muted-foreground">
-                        No growth areas could be drawn from these numbers.
-                    </p>
-                )}
-            </Panel>
-
-            <Panel className="lg:col-span-2">
-                <PanelHeader title="Coding style" />
-                {insights.codingStyle ? (
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                        {insights.codingStyle}
-                    </p>
-                ) : (
-                    <p className="text-sm text-muted-foreground">
-                        Not enough data to describe a coding style.
-                    </p>
-                )}
-            </Panel>
-        </div>
+            ) : (
+                <section>
+                    <h3 className="text-sm font-medium text-foreground">Coding style</h3>
+                    {insights.codingStyle ? (
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                            {insights.codingStyle}
+                        </p>
+                    ) : (
+                        <p className="mt-2 text-sm text-muted-foreground">
+                            Not enough data to describe a coding style.
+                        </p>
+                    )}
+                </section>
+            )}
+        </Panel>
     );
 }
