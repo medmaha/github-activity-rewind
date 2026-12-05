@@ -1,15 +1,30 @@
 {
     "$schema": "./node_modules/wrangler/config-schema.json",
+    "workers_dev": true,
     "name": "githubrewind",
     "main": "vinext/server/fetch-handler",
     "compatibility_date": "2026-10-13",
-    "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env"],
-    // "build": {
-    //     "command": "pnpm build:vinext",
-    //     "cwd": "."
-    // },
+    "compatibility_flags": [
+        "nodejs_compat",
+        "nodejs_compat_populate_process_env"
+    ],
+    "build": {
+        "cwd": ".",
+        "command": "vite build"
+    },
     "ai": {
         "binding": "AI",
+    },
+    "assets": {
+        "binding": "ASSETS",
+    },
+    "images": {
+        "binding": "IMAGES",
+    },
+    "secrets": {
+        "required": [
+            "INTERNAL_GITHUB_API_TOKEN",
+        ],
     },
     "ratelimits": [
         {
@@ -29,19 +44,6 @@
             },
         },
     ],
-    "assets": {
-        "binding": "ASSETS",
-    },
-    "images": {
-        "binding": "IMAGES",
-    },
-    "secrets": {
-        "required": [
-            //
-            "INTERNAL_GITHUB_API_TOKEN",
-        ],
-    },
-    "workers_dev": true,
     "observability": {
         "enabled": false,
         "head_sampling_rate": 1,
