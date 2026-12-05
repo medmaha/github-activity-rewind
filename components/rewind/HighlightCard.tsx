@@ -109,10 +109,14 @@ export function HighlightCard({
         }
     }
 
-    const canShareFiles =
-        typeof navigator !== "undefined" &&
-        typeof navigator.canShare === "function" &&
-        typeof File !== "undefined";
+    const [canShareFiles, setCanShareFiles] = useState(false);
+    useEffect(() => {
+        setCanShareFiles(
+            typeof navigator !== "undefined" &&
+                typeof navigator.canShare === "function" &&
+                typeof File !== "undefined",
+        );
+    }, []);
 
     async function share() {
         const blob = await toBlob();
