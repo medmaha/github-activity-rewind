@@ -259,8 +259,8 @@ export default function GitHubForm() {
                     />
                     <div className="mt-3 space-y-2 text-xs text-muted-foreground">
                         <p>
-                            The shared token is limited to public data and 3 requests per 5 minutes.
-                            A fine-grained token of your own removes that cap, uses GitHub&apos;s
+                            The shared token is limited to public data and 3 requests per minute. A
+                            fine-grained token of your own removes that cap, uses GitHub&apos;s
                             limit of 5,000 requests per hour, and includes activity from private
                             repositories you own.{" "}
                             <a
@@ -296,7 +296,7 @@ export default function GitHubForm() {
             {internalExhausted ? (
                 <div className="mt-3 rounded-md border border-attention/40 bg-attention/10 p-3 text-xs">
                     <p className="font-medium text-foreground">
-                        The shared token&apos;s limit of 2 requests per 5 minutes is used up.
+                        The shared token&apos;s limit of 2 requests per minute is used up.
                     </p>
                     <p className="mt-1 text-muted-foreground">
                         Add your own token above to continue right away
