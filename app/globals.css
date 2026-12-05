@@ -16,6 +16,7 @@
     --color-card: var(--card);
     --color-card-foreground: var(--card-foreground);
     --color-elevated: var(--elevated);
+    --color-inset: var(--inset);
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
     --color-primary: var(--primary);
@@ -55,6 +56,7 @@
     --card: #0d1117;
     --card-foreground: #e6edf3;
     --elevated: #161b22;
+    --inset: #010409;
     --popover: #161b22;
     --popover-foreground: #e6edf3;
 
