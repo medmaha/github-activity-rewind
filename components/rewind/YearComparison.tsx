@@ -36,21 +36,32 @@ function ComparisonRow({
                 ? `+${nf(delta)} (new)`
                 : `${sign}${nf(delta)}`;
 
+    const currentYear = nf(current);
+    const previousYear = nf(previous);
     return (
-        <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 py-2.5">
-            <span
-                title={`${label}: ${description}`}
-                className="min-w-0 text-sm text-muted-foreground"
-            >
-                <span className="block">{label}</span>
-                <span className="block text-xs leading-tight">{description}</span>
+        <div className="flex flex-col gap-2 py-2.5 sm:grid sm:grid-cols-[1fr_5rem_5rem_auto] sm:items-center sm:gap-3">
+            <span className="min-w-0 text-sm">
+                <span className="block font-medium text-foreground">{label}</span>
+                <span className="block text-xs text-muted-foreground">{description}</span>
             </span>
-            <span className="text-right font-mono text-sm tabular-nums">{nf(previous)}</span>
-            <span className="text-right font-mono text-sm tabular-nums">{nf(current)}</span>
-            <Chip tone={tone}>
-                <TrendIcon className="size-3" />
-                {change}
-            </Chip>
+            <div className="flex items-center justify-between gap-3 sm:contents">
+                <span className="font-mono text-sm tabular-nums sm:text-right">
+                    <span className="mr-1 text-xs text-muted-foreground sm:hidden">
+                        {previousYear}:
+                    </span>
+                    {nf(previous)}
+                </span>
+                <span className="font-mono text-sm tabular-nums sm:text-right">
+                    <span className="mr-1 text-xs text-muted-foreground sm:hidden">
+                        {currentYear}:
+                    </span>
+                    {nf(current)}
+                </span>
+                <Chip tone={tone}>
+                    <TrendIcon className="size-3" />
+                    {change}
+                </Chip>
+            </div>
         </div>
     );
 }
@@ -116,7 +127,7 @@ export function YearComparison({ data }: { data: RewindData }) {
                 title="Year over year"
                 hint="Contribution calendar totals, compared over matching periods"
             />
-            <div className="grid grid-cols-[1fr_auto_auto_auto] gap-3 pb-2 text-xs text-muted-foreground">
+            <div className="hidden grid-cols-[1fr_5rem_5rem_auto] gap-3 pb-2 text-xs text-muted-foreground sm:grid">
                 <span>Metric</span>
                 <span className="text-right">{data.comparison.year}</span>
                 <span className="text-right">{data.year}</span>
@@ -131,7 +142,6 @@ export function YearComparison({ data }: { data: RewindData }) {
                 {data.year === new Date().getUTCFullYear()
                     ? `Comparing year to date through today with the same dates in ${data.comparison.year}.`
                     : `Comparing full calendar years ${data.comparison.year} and ${data.year}.`}
-                {" Percentages appear only when the earlier number is at least 10."}
             </p>
         </Panel>
     );

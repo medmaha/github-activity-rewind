@@ -98,7 +98,7 @@ export function LanguagesWidget({ data }: { data: RewindData }) {
         "var(--chart-5)",
     ];
     return (
-        <Panel>
+        <div>
             <PanelHeader title="Languages" hint="By bytes across top repositories" />
             {data.languages.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No language data available.</p>
@@ -137,14 +137,14 @@ export function LanguagesWidget({ data }: { data: RewindData }) {
                     </ul>
                 </>
             )}
-        </Panel>
+        </div>
     );
 }
 
 export function ActivityWidget({ data }: { data: RewindData }) {
     const max = Math.max(1, ...data.monthly.map((m) => m.contributions));
     return (
-        <Panel>
+        <div>
             <PanelHeader
                 title="Activity by month"
                 hint={
@@ -175,43 +175,98 @@ export function ActivityWidget({ data }: { data: RewindData }) {
                     </div>
                 ))}
             </div>
+        </div>
+    );
+}
+
+export function LanguagesAndActivityWidgets({ data }: { data: RewindData }) {
+    return (
+        <Panel className="grid gap-4 sm:grid-cols-2">
+            <LanguagesWidget data={data} />
+            <ActivityWidget data={data} />
         </Panel>
     );
 }
 
 export function ReposWidget({ data }: { data: RewindData }) {
+    const repoLimit = Math.max(3, data.achievements.length);
+    const activeRepos = data.calendar?.repoCommits;
+
     return (
-        <Panel>
-            <PanelHeader title="Top repositories" hint="Ranked by stars" />
-            <ul className="divide-y divide-border">
-                {data.topRepos.slice(0, 3).map((repo) => (
-                    <li key={repo.fullName}>
-                        <a
-                            href={repo.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="flex items-start justify-between gap-3 py-2.5 hover:bg-elevated"
-                        >
-                            <span className="min-w-0">
-                                <span className="block truncate text-sm font-medium text-primary">
-                                    {repo.name}
-                                </span>
-                                <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
-                                    {repo.description ?? "No description"}
-                                </span>
-                            </span>
-                            <span className="flex shrink-0 items-center gap-3 font-mono text-xs text-muted-foreground">
-                                {repo.language ? <span>{repo.language}</span> : null}
-                                <span className="inline-flex items-center gap-1">
-                                    <Star className="size-3" /> {nf(repo.stars)}
-                                </span>
-                            </span>
-                        </a>
-                    </li>
-                ))}
-                {data.topRepos.length === 0 ? (
-                    <li className="py-2.5 text-sm text-muted-foreground">No repositories found.</li>
-                ) : null}
+        <Panel className="flex max-h-86 min-h-0 flex-col">
+            <PanelHeader
+                title={activeRepos ? "Most active repositories this year" : "Top repositories"}
+                hint={activeRepos ? `By commits in ${data.year}` : "Ranked by stars"}
+            />
+            <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+                {activeRepos
+                    ? activeRepos.slice(0, repoLimit).map((repo) => {
+                          const content = (
+                              <>
+                                  <span className="min-w-0 truncate text-sm font-medium">
+                                      {repo.fullName}
+                                  </span>
+                                  <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                                      {nf(repo.commits)} commits
+                                  </span>
+                              </>
+                          );
+
+                          return (
+                              <li key={repo.fullName}>
+                                  {repo.isPrivate ? (
+                                      <div className="flex items-start justify-between gap-3 py-2.5">
+                                          {content}
+                                      </div>
+                                  ) : (
+                                      <a
+                                          href={repo.url}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          className="flex items-start justify-between gap-3 py-2.5 text-primary hover:bg-elevated"
+                                      >
+                                          {content}
+                                      </a>
+                                  )}
+                              </li>
+                          );
+                      })
+                    : data.topRepos.slice(0, repoLimit).map((repo) => (
+                          <li key={repo.fullName}>
+                              <a
+                                  href={repo.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="flex items-start justify-between gap-3 py-2.5 hover:bg-elevated"
+                              >
+                                  <span className="min-w-0">
+                                      <span className="block truncate text-sm font-medium text-primary">
+                                          {repo.name}
+                                      </span>
+                                      <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
+                                          {repo.description ?? "No description"}
+                                      </span>
+                                  </span>
+                                  <span className="flex shrink-0 items-center gap-3 font-mono text-xs text-muted-foreground">
+                                      {repo.language ? <span>{repo.language}</span> : null}
+                                      <span className="inline-flex items-center gap-1">
+                                          <Star className="size-3" /> {nf(repo.stars)}
+                                      </span>
+                                  </span>
+                              </a>
+                          </li>
+                      ))}
+                {activeRepos
+                    ? activeRepos.length === 0 && (
+                          <li className="py-2.5 text-sm text-muted-foreground">
+                              No repositories with commits found.
+                          </li>
+                      )
+                    : data.topRepos.length === 0 && (
+                          <li className="py-2.5 text-sm text-muted-foreground">
+                              No repositories found.
+                          </li>
+                      )}
             </ul>
         </Panel>
     );
@@ -220,11 +275,11 @@ export function ReposWidget({ data }: { data: RewindData }) {
 export function AchievementsWidget({ data }: { data: RewindData }) {
     const tones = { gold: "attention", silver: "primary", bronze: "default" } as const;
     return (
-        <Panel>
+        <Panel className="flex max-h-86 min-h-0 flex-col">
             <PanelHeader title="Achievements" hint="Unlocked from your activity" />
-            <ul className="divide-y divide-border">
+            <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
                 {data.achievements.map((a) => (
-                    <li key={a.id} className="py-2.5">
+                    <li key={a.id} className="py-2 pr-1">
                         <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-medium">{a.title}</span>
                             <Chip tone={tones[a.tier]}>{a.tier}</Chip>
