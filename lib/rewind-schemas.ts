@@ -47,7 +47,27 @@ export const insightsInputSchema = z.object({
         )
         .min(1)
         .max(40),
+    cardContext: z.object({
+        stats: z
+            .array(
+                z.object({
+                    value: z.string().trim().min(1).max(20),
+                    label: z.string().trim().min(1).max(40),
+                }),
+            )
+            .length(3),
+        axes: z
+            .array(
+                z.object({
+                    label: z.string().trim().min(1).max(40),
+                    value: z.number().int().min(0).max(100),
+                }),
+            )
+            .max(5),
+        hasPeak: z.boolean(),
+    }),
 });
 
 export type RewindInput = z.infer<typeof rewindInputSchema>;
 export type InsightsInput = z.infer<typeof insightsInputSchema>;
+export type InsightCardContext = InsightsInput["cardContext"];

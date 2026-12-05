@@ -37,20 +37,24 @@ function isRawRewind(value: unknown): value is RawRewind {
 }
 
 const PRIVATE_CONTRIBUTIONS_DOCS =
-    "https://docs.github.com/account-and-profile/setting-up-and-managing-your-github-profile/managing-contribution-settings-on-your-profile/viewing-contributions-on-your-profile";
+    "https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/manage-visibility-settings-for-private-contributions-and-achievements";
 const NEW_FINE_GRAINED_TOKEN = "https://github.com/settings/personal-access-tokens/new";
 
 const fineGrainedTokenUrl = () => {
-    const params = new URLSearchParams({
+    const url = new URL(NEW_FINE_GRAINED_TOKEN);
+    url.search = new URLSearchParams({
         name: "GitHub Activity Rewind",
         description: "Read-only access to repository contents, issues, and pull requests",
-        expires_in: "30",
-        repository_ids: "all",
-        permissions: "contents:read,issues:read,pull_requests:read,metadata:read",
-    });
-    return `${NEW_FINE_GRAINED_TOKEN}?${params.toString()}`;
+        expires_in: "1",
+        contents: "read",
+        pull_requests: "read",
+        issues: "read",
+        followers: "read",
+        metadata: "read",
+    }).toString();
+    return url.href;
 };
-export class RewindError extends Error {
+class RewindError extends Error {
     code: "INTERNAL_LIMIT" | "ERROR";
     retryAt: number | null;
     constructor(code: "INTERNAL_LIMIT" | "ERROR", message: string, retryAt: number | null = null) {
@@ -281,7 +285,7 @@ export default function GitHubForm() {
                             </a>
                         </p>
                         <p>
-                            Used for this session in your browser only —{" "}
+                            Used for this session in your browser only -{" "}
                             <strong>never stored or sent to our servers</strong>. Increases GitHub
                             rate limits and includes private repositories you own.
                         </p>

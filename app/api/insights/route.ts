@@ -21,6 +21,8 @@ const INSIGHTS_RESPONSE_SCHEMA = {
         yearlyOverview: { type: "string" },
         significantAchievements: {
             type: "array",
+            minItems: 3,
+            maxItems: 3,
             items: {
                 type: "object",
                 properties: {
@@ -32,6 +34,8 @@ const INSIGHTS_RESPONSE_SCHEMA = {
         },
         areasOfGrowth: {
             type: "array",
+            minItems: 3,
+            maxItems: 3,
             items: {
                 type: "object",
                 properties: {
@@ -43,6 +47,43 @@ const INSIGHTS_RESPONSE_SCHEMA = {
         },
         codingStyle: { type: "string" },
         shareCaption: { type: "string" },
+        highlightCard: {
+            type: "object",
+            properties: {
+                personaTitle: { type: "string" },
+                headline: { type: "string" },
+                eyebrow: { type: "string" },
+                statLabels: { type: "array", items: { type: "string" } },
+                axisLabels: { type: "array", items: { type: "string" } },
+                languagesHeading: { type: "string" },
+                fingerprintHeading: { type: "string" },
+                weeklyChartHint: { type: "string" },
+                peakPrefix: { type: "string" },
+                footerCtaPrefix: { type: "string" },
+            },
+            required: [
+                "personaTitle",
+                "headline",
+                "eyebrow",
+                "statLabels",
+                "axisLabels",
+                "languagesHeading",
+                "fingerprintHeading",
+                "weeklyChartHint",
+                "peakPrefix",
+                "footerCtaPrefix",
+            ],
+        },
+        socialPosts: {
+            type: "object",
+            properties: {
+                linkedin: { type: "string" },
+                twitter: { type: "string" },
+                facebook: { type: "string" },
+                instagram: { type: "string" },
+            },
+            required: ["linkedin", "twitter", "facebook", "instagram"],
+        },
         caveat: { type: ["string", "null"] },
     },
     required: [
@@ -53,6 +94,8 @@ const INSIGHTS_RESPONSE_SCHEMA = {
         "areasOfGrowth",
         "codingStyle",
         "shareCaption",
+        "highlightCard",
+        "socialPosts",
         "caveat",
     ],
 } as const;
@@ -115,9 +158,17 @@ export async function POST(request: Request) {
         const result = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
             messages: [
                 { role: "system", content: insightSystemPrompt(input.tone) },
-                { role: "user", content: buildInsightPrompt(input.login, input.year, input.facts) },
+                {
+                    role: "user",
+                    content: buildInsightPrompt(
+                        input.login,
+                        input.year,
+                        input.facts,
+                        input.cardContext,
+                    ),
+                },
             ],
-            max_tokens: 1500,
+            max_tokens: 2200,
             temperature: input.tone === "professional" ? 0.5 : 0.85,
             response_format: {
                 type: "json_schema",
@@ -133,12 +184,22 @@ export async function POST(request: Request) {
             );
         }
         return apiJson({
-            insights: parseInsights(message, input.facts, input.year, input.login),
+            insights: parseInsights(
+                message,
+                input.facts,
+                input.year,
+                input.login,
+                input.cardContext,
+            ),
         });
     } catch (error) {
         console.error("Insights generation failed:", error);
         const message =
-            error instanceof Error && error.message === "AI returned an invalid JSON response."
+            error instanceof Error &&
+            [
+                "AI returned an invalid JSON response.",
+                "AI returned an incomplete response.",
+            ].includes(error.message)
                 ? "The AI returned an incomplete response. Please try again."
                 : "Could not generate grounded insights. Please try again.";
         return apiJson({ error: message }, { status: 502 });

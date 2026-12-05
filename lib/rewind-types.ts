@@ -119,6 +119,24 @@ export type AiInsights = {
     codingStyle: string;
     personaTitle: string;
     shareCaption: string;
+    highlightCard?: {
+        personaTitle: string;
+        headline: string;
+        eyebrow: string;
+        statLabels: string[];
+        axisLabels: string[];
+        languagesHeading: string;
+        fingerprintHeading: string;
+        weeklyChartHint: string;
+        peakPrefix: string;
+        footerCtaPrefix: string;
+    };
+    socialPosts?: {
+        linkedin: string;
+        twitter: string;
+        facebook: string;
+        instagram: string;
+    };
     achievementEvidence?: string[][];
     growthEvidence?: string[][];
     caveat?: string;
