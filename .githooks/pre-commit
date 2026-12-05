@@ -1,0 +1,22 @@
+#!/bin/sh
+
+echo "Running pre-commit checks..."
+
+# Block commits containing "TODO" in staged files, excluding this hook
+if git diff --cached --unified=0 -- . ':(exclude).githooks/pre-commit' | grep -E '^\+[^+].*TODO' -q; then
+  echo "❌ Error: Found 'TODO' in staged changes. Please remove before committing."
+  exit 1
+fi
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(js|jsx|ts|tsx|json|css|scss|md|html|yml|yaml)$' || true)
+if [ -n "$STAGED_FILES" ]; then
+  echo "Running Prettier and ESLint on staged files..."
+  printf '%s\n' "$STAGED_FILES" | xargs pnpm prettier --write || exit 1
+  printf '%s\n' "$STAGED_FILES" | xargs pnpm eslint || exit 1
+  printf '%s\n' "$STAGED_FILES" | while IFS= read -r file; do
+    git add -- "$file"
+  done
+fi
+ 
+echo "✅ Checks passed!"
+exit 0
