@@ -12,7 +12,7 @@ const NAV_LINKS = [
 ] as const;
 
 export default function TopNav() {
-    const { data, reset } = useRewindStore();
+    const { data } = useRewindStore();
     const pathname = usePathname();
     const router = useRouter();
 
@@ -46,17 +46,7 @@ export default function TopNav() {
                                 );
                             })}
                         </nav>
-                        <GhButton
-                            size="sm"
-                            onClick={() => {
-                                const confirmed = window.confirm(
-                                    "Start a new rewind? This clears your saved rewind and AI summary from this browser.",
-                                );
-                                if (!confirmed) return;
-                                reset();
-                                router.push("/");
-                            }}
-                        >
+                        <GhButton size="sm" onClick={() => router.push("/")}>
                             New rewind
                         </GhButton>
                     </div>

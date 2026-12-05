@@ -54,7 +54,7 @@ Start the development server with the Cloudflare bindings used by the app:
 pnpm dev:vinext
 ```
 
-Then open [http://localhost:3000](http://localhost:3000).
+Then open [http://localhost:3232](http://localhost:3232).
 
 You can use your own fine-grained GitHub token in the form instead of configuring a shared token. It is useful for the full-year contribution calendar, higher GitHub API limits, and access to private repositories that belong to your account. Use a read-only token with the minimum access GitHub allows for the data you want to view.
 

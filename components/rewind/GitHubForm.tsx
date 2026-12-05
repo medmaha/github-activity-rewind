@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -39,6 +40,16 @@ const PRIVATE_CONTRIBUTIONS_DOCS =
     "https://docs.github.com/account-and-profile/setting-up-and-managing-your-github-profile/managing-contribution-settings-on-your-profile/viewing-contributions-on-your-profile";
 const NEW_FINE_GRAINED_TOKEN = "https://github.com/settings/personal-access-tokens/new";
 
+const fineGrainedTokenUrl = () => {
+    const params = new URLSearchParams({
+        name: "GitHub Activity Rewind",
+        description: "Read-only access to repository contents, issues, and pull requests",
+        expires_in: "30",
+        repository_ids: "all",
+        permissions: "contents:read,issues:read,pull_requests:read,metadata:read",
+    });
+    return `${NEW_FINE_GRAINED_TOKEN}?${params.toString()}`;
+};
 export class RewindError extends Error {
     code: "INTERNAL_LIMIT" | "ERROR";
     retryAt: number | null;
@@ -86,7 +97,7 @@ export const analyzeGithubClient = async (payload: unknown) => {
 };
 
 const currentYear = new Date().getUTCFullYear();
-const YEARS = Array.from({ length: 10 }, (_, i) => currentYear - i);
+const YEARS = Array.from({ length: currentYear - 2010 + 1 }, (_, i) => currentYear - i);
 
 function minutesUntil(ts: number | null) {
     if (!ts) return null;
@@ -106,6 +117,8 @@ export default function GitHubForm() {
         year,
         token,
         status,
+        data,
+        hydrated,
         setUsername,
         setYear,
         setToken,
@@ -117,6 +130,24 @@ export default function GitHubForm() {
     const loading = status === "loading";
     const hasOwnToken = token.trim().length > 0;
     const retryMinutes = minutesUntil(internalExhausted?.retryAt ?? null);
+
+    useEffect(() => {
+        if (!hydrated) return;
+
+        const params = new URLSearchParams(window.location.search);
+        const queryUsername = params.get("user");
+        const queryYear = params.get("year");
+
+        if (queryUsername && rewindInputSchema.shape.username.safeParse(queryUsername).success) {
+            setUsername(queryUsername);
+        }
+        if (queryYear) {
+            const parsedYear = rewindInputSchema.shape.year.safeParse(queryYear);
+            if (parsedYear.success && parsedYear.data <= currentYear) {
+                setYear(parsedYear.data);
+            }
+        }
+    }, [hydrated, setUsername, setYear]);
 
     async function onSubmit(event: React.FormEvent) {
         event.preventDefault();
@@ -169,7 +200,7 @@ export default function GitHubForm() {
                     value={year}
                     onChange={(e) => setYear(Number(e.target.value))}
                     aria-label="Year"
-                    className="h-10 rounded-md border border-border bg-background px-3 font-mono text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                    className="h-10 rounded-md border w-fit border-border bg-background px-1 font-mono text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                 >
                     {YEARS.map((y) => (
                         <option key={y} value={y}>
@@ -183,19 +214,30 @@ export default function GitHubForm() {
                 </GhButton>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-                <GhButton
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowToken((v) => !v)}
-                    className="px-2"
-                >
-                    {showToken ? "Hide token" : hasOwnToken ? "Show token" : "Use your own token"}
-                </GhButton>
-                <span className="text-xs text-muted-foreground">
-                    {hasOwnToken ? "Using your token" : "Using the shared token"}
-                </span>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                    <GhButton
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setShowToken((v) => !v)}
+                        className="px-2"
+                    >
+                        {showToken
+                            ? "Hide token"
+                            : hasOwnToken
+                              ? "Show token"
+                              : "Use your own token"}
+                    </GhButton>
+                    <span className="text-xs text-muted-foreground">
+                        {hasOwnToken ? "Using your token" : "Using the shared token"}
+                    </span>
+                </div>
+                {data ? (
+                    <Link href="/rewind" className="text-xs text-primary hover:underline">
+                        Viewing @{data.profile.login} ({data.year}) →
+                    </Link>
+                ) : null}
             </div>
 
             {showToken ? (
@@ -213,12 +255,12 @@ export default function GitHubForm() {
                     />
                     <div className="mt-3 space-y-2 text-xs text-muted-foreground">
                         <p>
-                            The shared token is limited to public data and 2 requests per 5 minutes.
+                            The shared token is limited to public data and 3 requests per 5 minutes.
                             A fine-grained token of your own removes that cap, uses GitHub&apos;s
                             limit of 5,000 requests per hour, and includes activity from private
                             repositories you own.{" "}
                             <a
-                                href={NEW_FINE_GRAINED_TOKEN}
+                                href={fineGrainedTokenUrl()}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-0.5 text-primary hover:underline"
@@ -239,9 +281,9 @@ export default function GitHubForm() {
                             </a>
                         </p>
                         <p>
-                            The token is used for this request only. It stays in memory and is never
-                            written to storage or a database. Use a read-only token and revoke it
-                            when you&apos;re done.
+                            Used for this session in your browser only —{" "}
+                            <strong>never stored or sent to our servers</strong>. Increases GitHub
+                            rate limits and includes private repositories you own.
                         </p>
                     </div>
                 </div>
