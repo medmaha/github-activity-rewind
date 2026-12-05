@@ -1,7 +1,6 @@
 "use client";
 
 import { useRewindStore } from "@/store/rewind-store";
-import { PageTitle } from "@/components/PageTitle";
 import { RequireRewind } from "@/components/RequireRewind";
 import { HighlightCard } from "@/components/rewind/HighlightCard";
 import { InsightsPanel } from "@/components/rewind/InsightsWidgets";
@@ -13,13 +12,16 @@ export default function InsightsPage() {
     return (
         <RequireRewind>
             {data ? (
-                <main className="mx-auto max-w-6xl space-y-4 px-4 py-8 sm:px-6 sm:py-12">
-                    <PageTitle title="Insights">
-                        Download a shareable card or generate a written recap to post alongside it.
-                    </PageTitle>
-                    <InsightsPanel data={data} />
-                    <HighlightCard data={data} insights={insights} />
-                    <SharePanel data={data} insights={insights} />
+                <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+                    <div className="grid items-start gap-4 lg:grid-cols-[1.05fr_0.95fr]">
+                        <div className="space-y-4">
+                            <InsightsPanel data={data} />
+                            <SharePanel data={data} insights={insights} />
+                        </div>
+                        <div className="lg:sticky lg:top-20">
+                            <HighlightCard data={data} insights={insights} />
+                        </div>
+                    </div>
                 </main>
             ) : null}
         </RequireRewind>

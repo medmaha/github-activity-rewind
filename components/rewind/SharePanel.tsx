@@ -62,14 +62,14 @@ export function SharePanel({ data, insights }: { data: RewindData; insights?: Ai
                 aria-label="Caption version"
             >
                 <ChoiceButton active={!aiVersion} onClick={() => setAIVersion(false)}>
-                    Standard
+                    Summary
                 </ChoiceButton>
                 <ChoiceButton
                     active={aiVersion}
                     disabled={!aiCaption}
                     onClick={() => setAIVersion(true)}
                 >
-                    AI version
+                    Generated
                 </ChoiceButton>
                 {!aiCaption ? (
                     <span className="text-xs text-muted-foreground">
@@ -81,7 +81,7 @@ export function SharePanel({ data, insights }: { data: RewindData; insights?: Ai
             <textarea
                 readOnly
                 value={text}
-                rows={10}
+                rows={6}
                 aria-label={`${meta.label} caption`}
                 className="mt-3 w-full resize-y rounded-md border border-border bg-background p-3 font-mono text-xs leading-relaxed text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
             />

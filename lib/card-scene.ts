@@ -90,16 +90,16 @@ export const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 export const fontString = (f: FontSpec) => `${f.weight} ${f.size}px ${f.mono ? MONO : SANS}`;
 
 const C = {
-    bg: "#0d1117",
-    panel: "#161b22",
-    border: "#30363d",
-    text: "#f0f6fc",
-    soft: "#c9d1d9",
-    muted: "#8b949e",
-    blue: "#2f81f7",
-    green: "#3fb950",
-    amber: "#d29922",
-    purple: "#a371f7",
+    bg: "#131314",
+    panel: "#1e1f20",
+    border: "#2e3033",
+    text: "#e3e3e3",
+    soft: "#c4c7c5",
+    muted: "#9aa0a6",
+    blue: "#8ab4f8",
+    green: "#81c995",
+    amber: "#fdd663",
+    purple: "#c58af9",
 };
 
 // Text helpers

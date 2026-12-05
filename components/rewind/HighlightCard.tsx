@@ -205,7 +205,7 @@ export function HighlightCard({
                     title={!hasAiCard ? "Generate an AI recap below to unlock the AI card." : ""}
                     onClick={() => setAIVersion((p) => !p)}
                 >
-                    AI Version
+                    Custom copy
                 </ChoiceButton>
             </div>
 
@@ -222,12 +222,11 @@ export function HighlightCard({
                     aria-label={`GitHub Rewind ${data.year} share card for ${data.profile.login}: ${content.persona}`}
                 />
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-                {!content.weeks && "Add a GitHub token to include your full-year activity chart."}
-                {content.weeks
-                    ? "Includes the full-year fingerprint."
-                    : "No fingerprint: add a token to include it."}
-            </p>
+            {!content.weeks ? (
+                <p className="mt-3 text-xs text-muted-foreground">
+                    Add a GitHub token to include your full-year activity chart and fingerprint.
+                </p>
+            ) : null}
         </Panel>
     );
 }
