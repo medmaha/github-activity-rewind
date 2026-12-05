@@ -8,7 +8,7 @@ import {
     ReposWidget,
     StatsGrid,
 } from "./rewind/StatsWidgets";
-import { Panel } from "./rewind/primitives";
+import { Panel, PanelHeader } from "./rewind/primitives";
 import { YearComparison } from "./rewind/YearComparison";
 
 export default function PageData() {
@@ -27,13 +27,11 @@ export default function PageData() {
             </div>
             <YearComparison data={data} />
             {data.notes.length ? (
-                <Panel className="border-primary/50 border-2">
-                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                        Data notes
-                    </p>
-                    <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                <Panel>
+                    <PanelHeader title="Data notes" />
+                    <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
                         {data.notes.map((note) => (
-                            <li key={note}>• {note}</li>
+                            <li key={note}>{note}</li>
                         ))}
                     </ul>
                 </Panel>

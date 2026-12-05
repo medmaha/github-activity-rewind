@@ -1,5 +1,6 @@
 "use client";
 
+import { PageTitle } from "@/components/PageTitle";
 import { RequireRewind } from "@/components/RequireRewind";
 import { CoveragePanel } from "@/components/rewind/CoveragePanel";
 import { FingerprintPanel } from "@/components/rewind/FingerprintPanel";
@@ -13,16 +14,10 @@ export default function StoriesPage() {
         <RequireRewind>
             {data ? (
                 <main className="mx-auto max-w-6xl space-y-4 px-4 py-8 sm:px-6 sm:py-12">
-                    <header>
-                        <p className="font-mono text-xs uppercase tracking-widest text-primary">
-                            A year told by your activity
-                        </p>
-                        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Stories</h1>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                            Chapters are computed from your contribution calendar, with GitHub links
-                            so you can verify the moments behind them.
-                        </p>
-                    </header>
+                    <PageTitle title="Stories">
+                        Computed from your contribution calendar. Each chapter links to the activity
+                        on GitHub so you can check it.
+                    </PageTitle>
                     <FingerprintPanel data={data} />
                     <StoryView data={data} />
                     <CoveragePanel data={data} />
