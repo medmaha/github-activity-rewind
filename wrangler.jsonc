@@ -4,13 +4,10 @@
     "name": "githubrewind",
     "main": "vinext/server/fetch-handler",
     "compatibility_date": "2026-10-13",
-    "compatibility_flags": [
-        "nodejs_compat",
-        "nodejs_compat_populate_process_env"
-    ],
+    "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env"],
     "build": {
         "cwd": ".",
-        "command": "vite build"
+        "command": "vite build",
     },
     "ai": {
         "binding": "AI",
@@ -22,9 +19,7 @@
         "binding": "IMAGES",
     },
     "secrets": {
-        "required": [
-            "INTERNAL_GITHUB_API_TOKEN",
-        ],
+        "required": ["INTERNAL_GITHUB_API_TOKEN"],
     },
     "ratelimits": [
         {

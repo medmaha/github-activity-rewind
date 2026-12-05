@@ -8,9 +8,15 @@ export default defineConfig({
     server: {
         port: 3232,
     },
+    build: {
+        outDir: ".build",
+    },
     plugins: [
         vinext({
             images: { optimizer: imagesOptimizer() },
+            rscOutDir: ".build/server",
+            ssrOutDir: ".build/server/ssr",
+            clientOutDir: ".build/client",
         }),
         cloudflare({
             viteEnvironment: {
