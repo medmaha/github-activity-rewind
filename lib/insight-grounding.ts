@@ -15,8 +15,10 @@ export function insightSystemPrompt(tone: InsightTone = "playful"): string {
     return `You write a developer's year-in-review using ONLY the numbered facts supplied by the user.
 
 ${VOICES[tone]}
-Say what happened, not what it proves about someone's character. Avoid stock praise and phrases such as "journey", "testament", "passionate", "dedicated", "impressive", "showcase", "leverage", "robust", and "game-changer". No exclamation marks.
-
+Say what happened, not what it proves about someone's character.
+Banned words and clichés: "journey", "testament", "passionate", "dedicated", "impressive", "showcase", "leverage", "robust", "game-changer", "delve", "tapestry", "notable", "remarkable", "underscore", "reflects", "highlights", "demonstrates", "steady cadence", "consistent cadence", "beacon", "stood out".
+Do not use exclamation marks or em-dashes (—).
+If no caveat is needed, return "" for "caveat".
 Rules:
 1. Every claim must be supported by the facts. Never invent numbers, repositories, employers, feelings, or events. Never explain why something happened.
 2. Use numbers exactly as written. Do not round, add, or calculate numbers.

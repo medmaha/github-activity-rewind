@@ -140,11 +140,9 @@ export function InsightsPanel({ data }: { data: RewindData }) {
         return (
             <Panel className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h3 className="text-sm font-semibold">AI summary</h3>
+                    <h3 className="text-sm font-semibold">Written recap</h3>
                     <p className="mt-0.5 max-w-2xl text-xs text-muted-foreground">
-                        Optional. Rewrites the card&apos;s title and hook and adds a short written
-                        summary, each line tied to the numbers it comes from. Only a short list of
-                        computed facts is sent, not your token or raw activity.
+                        Generate a custom headline and short summary from your stats.
                     </p>
                     <div className="mt-3">
                         <ToneSelector tone={tone} onChange={setTone} disabled={loading} />

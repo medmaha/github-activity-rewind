@@ -39,6 +39,7 @@ export function HighlightCard({
     const [format, setFormat] = useState<CardFormat>("landscape");
     const [rendering, setRendering] = useState(true);
     const [copied, setCopied] = useState(false);
+    const [aiVersion, setAIVersion] = useState(false);
 
     const content = useMemo(() => buildCardContent(data, insights), [data, insights]);
     const size = CARD_SIZES[format];
@@ -174,12 +175,15 @@ export function HighlightCard({
                         {CARD_SIZES[key].label}
                     </ChoiceButton>
                 ))}
+                <ChoiceButton active={aiVersion} onClick={() => setAIVersion((p) => !p)}>
+                    AI Version
+                </ChoiceButton>
             </div>
 
             <div
                 className={cn(
                     "overflow-hidden rounded-md border border-border bg-background",
-                    format === "portrait" && "mx-auto max-w-[460px]",
+                    format === "portrait" && "mx-auto max-w-115",
                 )}
             >
                 <canvas
@@ -190,9 +194,7 @@ export function HighlightCard({
                 />
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-                {content.aiVoice
-                    ? "Title and hook written by AI."
-                    : "Title and hook from rules, not AI."}{" "}
+                {!content.weeks && "Add a GitHub token to include your full-year activity chart."}
                 {content.weeks
                     ? "Includes the full-year fingerprint."
                     : "No fingerprint: add a token to include it."}

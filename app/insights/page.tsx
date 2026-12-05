@@ -15,8 +15,7 @@ export default function InsightsPage() {
             {data ? (
                 <main className="mx-auto max-w-6xl space-y-4 px-4 py-8 sm:px-6 sm:py-12">
                     <PageTitle title="Insights">
-                        Download or copy the card below. The AI summary is optional: it rewrites the
-                        card&apos;s title and hook from the same numbers. Read it before you post.
+                        Download a shareable card or generate a written recap to post alongside it.
                     </PageTitle>
                     <HighlightCard data={data} insights={insights} />
                     <InsightsPanel data={data} />
