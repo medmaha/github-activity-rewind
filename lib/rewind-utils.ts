@@ -161,6 +161,8 @@ function streakStats(events: RawEvent[], year: number) {
     return { activeDays: days.size, longestStreak: longest };
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 function buildMonthly(
     events: RawEvent[],
     repos: RawRepo[],
@@ -168,7 +170,7 @@ function buildMonthly(
     calendar: CalendarData | null,
 ): MonthlyPoint[] {
     const months = Array.from({ length: 12 }, (_, i) => ({
-        month: new Date(Date.UTC(year, i, 1)).toLocaleString("en-US", { month: "short" }),
+        month: MONTHS[i]!,
         commits: 0,
         repos: 0,
         contributions: 0,
