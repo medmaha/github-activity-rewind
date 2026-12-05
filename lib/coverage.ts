@@ -67,7 +67,7 @@ export function buildCoverage(data: RewindData): Coverage {
     const items: CoverageItem[] = [];
     const add = (item: CoverageItem) => items.push(item);
 
-    // Activity: active days, streaks, monthly bars, story chapters ---------------------------
+    // Activity: active days, streaks, monthly bars, story chapters
     add(
         hasCal
             ? {
@@ -134,7 +134,7 @@ export function buildCoverage(data: RewindData): Coverage {
         note: "Merged PRs you opened this year. Search results can lag slightly behind GitHub.",
     });
 
-    // Repositories ---------------------------------------------------------------------------
+    // Repositories
     add({
         id: "repos",
         label: "Repositories, stars, forks",
@@ -163,7 +163,7 @@ export function buildCoverage(data: RewindData): Coverage {
         note: "A rough size of the repositories we read, not lines changed in the selected year.",
     });
 
-    // Year over year ---------------------------------------------------------------------------
+    // Year over year
     const cmp = data.comparison;
     const ytd = data.year === new Date().getUTCFullYear();
     add(

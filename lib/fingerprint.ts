@@ -240,7 +240,7 @@ export function buildFingerprint(data: RewindData): Fingerprint | null {
         title: traits
             .slice(0, 2)
             .map((x) => x.label)
-            .join(" · "),
+            .join(", "),
         traits,
         axes,
     };

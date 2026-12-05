@@ -49,14 +49,14 @@ export function buildChapters(data: RewindData): Chapter[] {
     });
     const chapters: Chapter[] = [];
 
-    // 1. Opening ---------------------------------------------------------------------------
+    // Opening
     {
         const week = weeks[firstW]!;
         const firstDay = days.find((d) => d.date >= week.start && d.count > 0)!;
         const onJan1 = firstDay.date.endsWith("-01-01");
         chapters.push({
             id: "opening",
-            title: "The opening act",
+            title: "First contribution",
             headline: onJan1
                 ? "You were active on the very first day of the year."
                 : `Your year began on ${fmtDay(firstDay.date)}.`,
@@ -67,7 +67,7 @@ export function buildChapters(data: RewindData): Chapter[] {
         });
     }
 
-    // 2. Rhythm (weekday totals, Monday first) ----------------------------------------------
+    // Rhythm (weekday totals, Monday first)
     if (total >= 14) {
         const byWeekday = new Array<number>(7).fill(0);
         for (const d of days) byWeekday[mondayIndex(d.date)]! += d.count;
@@ -75,7 +75,7 @@ export function buildChapters(data: RewindData): Chapter[] {
         const weekend = byWeekday[5]! + byWeekday[6]!;
         chapters.push({
             id: "rhythm",
-            title: "Your rhythm",
+            title: "Weekday pattern",
             headline: `${Math.round((byWeekday[top]! / total) * 100)}% of your contributions landed on a ${WEEKDAYS[top]}.`,
             detail: `Weekends made up ${Math.round((weekend / total) * 100)}% of your year.`,
             stat: { value: `${WEEKDAYS[top]}s`, label: "your busiest weekday" },
@@ -101,7 +101,7 @@ export function buildChapters(data: RewindData): Chapter[] {
         const monthName = format(parseISO(`${busiestMonth[0]}-01`), "MMMM");
         chapters.push({
             id: "busiest-month",
-            title: "Your busiest month",
+            title: "Busiest month",
             headline: `${monthName} had the most contributions of any month (${nf(busiestMonth[1])}).`,
             detail: `That is ${fmtSpan(start, end)} on your contribution calendar.`,
             stat: { value: nf(busiestMonth[1]), label: `contributions in ${monthName}` },
@@ -121,7 +121,7 @@ export function buildChapters(data: RewindData): Chapter[] {
         if (peak.count >= 5 && peak.count >= typical * 2) {
             chapters.push({
                 id: "standout-day",
-                title: "Your standout day",
+                title: "Busiest day",
                 headline: `${fmtDay(peak.date)} was your biggest day, with ${plural(peak.count, "contribution")}.`,
                 detail: `A typical active day for you had ${plural(typical, "contribution")}. Counts come from your contribution calendar and may include commits, pull requests, reviews, and issues.`,
                 stat: { value: nf(peak.count), label: "contributions in one day" },
@@ -136,7 +136,7 @@ export function buildChapters(data: RewindData): Chapter[] {
         }
     }
 
-    // 3. Busiest week ----------------------------------------------------------------------
+    // Busiest week
     if (weeks.length >= 2) {
         let best = weeks[0]!;
         for (const w of weeks) if (w.total > best.total) best = w;
@@ -145,7 +145,7 @@ export function buildChapters(data: RewindData): Chapter[] {
             .reduce((a, b) => (b.count > a.count ? b : a));
         chapters.push({
             id: "busiest",
-            title: "Your busiest week",
+            title: "Busiest week",
             headline: `The week of ${fmtSpan(best.start, best.end)} was your busiest, with ${plural(best.total, "contribution")}.`,
             detail: `That week included ${fmtDay(peak.date)}, your busiest individual day (${plural(peak.count, "contribution")}).`,
             stat: { value: nf(best.total), label: "contributions in one week" },
@@ -154,7 +154,7 @@ export function buildChapters(data: RewindData): Chapter[] {
         });
     }
 
-    // 4 + 5. Quiet stretch and the comeback (whole empty weeks *between* active weeks) ------
+    // 4 + 5. Quiet stretch and the comeback (whole empty weeks *between* active weeks)
     {
         let bestLen = 0;
         let bestStart = -1;
@@ -175,7 +175,7 @@ export function buildChapters(data: RewindData): Chapter[] {
             const b = weeks[bestStart + bestLen - 1]!;
             chapters.push({
                 id: "quiet",
-                title: "The quiet stretch",
+                title: "Longest quiet stretch",
                 headline: `For ${plural(bestLen, "week")} (${fmtSpan(a.start, b.end)}) no contributions were recorded.`,
                 detail: "Work outside GitHub, or in private repositories you haven't chosen to show, doesn't appear in this calendar.",
                 stat: { value: `${bestLen}w`, label: "longest quiet stretch" },
@@ -188,7 +188,7 @@ export function buildChapters(data: RewindData): Chapter[] {
             const after = back.total + (next?.total ?? 0);
             chapters.push({
                 id: "comeback",
-                title: "The comeback",
+                title: "Back after the break",
                 headline: `In the week of ${fmtSpan(back.start, back.end)} you were back.`,
                 detail: `${next ? "That week and the next brought" : "That week brought"} ${plural(after, "contribution")}.`,
                 stat: { value: fmtDay(back.start), label: "first week back" },
@@ -198,7 +198,7 @@ export function buildChapters(data: RewindData): Chapter[] {
         }
     }
 
-    // 6. The project you kept returning to -------------------------------------------------
+    // The project you kept returning to
     {
         const top = cal.repoCommits[0];
         if (top && top.commits > 0) {
@@ -206,7 +206,7 @@ export function buildChapters(data: RewindData): Chapter[] {
             const share = Math.round((top.commits / denom) * 100);
             chapters.push({
                 id: "project",
-                title: "The project you kept returning to",
+                title: "Most active repository",
                 headline: top.isPrivate
                     ? `A private repository took ${share}% of your commits.`
                     : `${top.fullName} took ${share}% of your commits.`,
@@ -230,7 +230,7 @@ export function buildChapters(data: RewindData): Chapter[] {
         const ongoing = data.year === new Date().getUTCFullYear();
         chapters.push({
             id: "ending",
-            title: ongoing ? "Lately" : "How the year ended",
+            title: ongoing ? "Last four weeks" : "End of the year",
             headline:
                 recent === 0
                     ? "No contributions were recorded in the last 4 weeks."

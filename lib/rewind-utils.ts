@@ -22,8 +22,7 @@ import type {
  * server only ever pays for fetching.
  */
 
-// --- repositories ------------------------------------------------------------------------
-
+// Repositories
 function toSummary(r: RawRepo): RepoSummary {
     return {
         name: r.name,
@@ -66,8 +65,7 @@ function aggregateLanguages(perRepo: RawRepoLanguages[]) {
     return { languages, totalBytes: sum };
 }
 
-// --- contribution calendar ---------------------------------------------------------------
-
+// Contribution calendar
 function normalizeCalendar(cc: RawContributions, year: number): CalendarData {
     const days: CalendarDay[] = [];
     for (const week of cc.contributionCalendar.weeks) {
@@ -141,8 +139,7 @@ function streakFromDays(days: CalendarDay[]) {
     return { activeDays, longestStreak };
 }
 
-// --- event feed fallback (public feed only covers ~90 days) -------------------------------
-
+// Event feed fallback (public feed only covers ~90 days)
 const pushCommitCount = (e: RawEvent) => e.commits ?? 1;
 
 function streakStats(events: RawEvent[], year: number) {
@@ -198,8 +195,7 @@ function buildMonthly(
     return months;
 }
 
-// --- achievements ------------------------------------------------------------------------
-
+// Achievements
 function buildAchievements(data: Omit<RewindData, "achievements">): Achievement[] {
     const a: Achievement[] = [];
     const t = data.totals;
@@ -265,8 +261,7 @@ function buildAchievements(data: Omit<RewindData, "achievements">): Achievement[
     return a.slice(0, 8);
 }
 
-// --- entry point -------------------------------------------------------------------------
-
+// Entry point
 export function computeRewind(raw: RawRewind): RewindData {
     const { year, user, events } = raw;
     const notes = [...raw.notes];
