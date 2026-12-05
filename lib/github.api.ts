@@ -125,11 +125,9 @@ async function fetchRepos(
     includePrivateRepos: boolean,
 ) {
     const repos: RawRepo[] = [];
-    // `/user/repos` lists the TOKEN OWNER's repos, so only use it when that owner is the
-    // user being searched. Otherwise we'd show the token owner's repositories for any username.
     const base =
         token && isSelf && includePrivateRepos
-            ? `/user/repos?affiliation=owner,collaborator,organization_member`
+            ? `/user/repos?affiliation=owner`
             : `/users/${login}/repos?type=owner`;
     for (let page = 1; page <= 3; page++) {
         const chunk = await ghREST<Json[]>(`${base}&sort=updated&per_page=100&page=${page}`, token);
@@ -346,9 +344,12 @@ export async function fetchRewindRaw(
     );
     const includePrivateRepos = options.includePrivateRepos ?? true;
 
+    // Only fetch events when we don't have the GraphQL contribution calendar:
     const [repos, events, comparisonContributions] = await Promise.all([
         fetchRepos(login, token, isSelf, includePrivateRepos),
-        safe(() => fetchEvents(login, token), [] as RawEvent[], notes, "Recent event feed"),
+        contributions
+            ? Promise.resolve([] as RawEvent[])
+            : safe(() => fetchEvents(login, token), [] as RawEvent[], notes, "Recent event feed"),
         comparisonRequest,
     ]);
 
