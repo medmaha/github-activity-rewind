@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
-import { Check, Copy, ExternalLink, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Panel, PanelHeader, GhButton, Chip } from "./primitives";
+import { Panel, PanelHeader, ChoiceButton, GhButton } from "./primitives";
 import { PLATFORMS, buildShareText, shareUrl, type Platform } from "@/lib/rewind-share";
 import type { AiInsights, RewindData } from "@/lib/rewind-types";
 import { cn } from "@/lib/utils";
@@ -38,27 +37,19 @@ export function SharePanel({ data, insights }: { data: RewindData; insights?: Ai
     return (
         <Panel>
             <PanelHeader
-                icon={<Share2 className="size-4" />}
                 title="Share your rewind"
                 hint="Captions that match your card. Paste them next to the image."
             />
 
             <div className="flex flex-wrap gap-2">
                 {(Object.keys(PLATFORMS) as Platform[]).map((key) => (
-                    <button
+                    <ChoiceButton
                         key={key}
-                        type="button"
+                        active={platform === key}
                         onClick={() => setPlatform(key)}
-                        className={cn(
-                            "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
-                            platform === key
-                                ? "border-primary bg-primary/10 text-primary"
-                                : "border-border bg-elevated text-muted-foreground hover:text-foreground",
-                        )}
-                        style={platform === key ? { borderColor: PLATFORMS[key].brand } : undefined}
                     >
                         {PLATFORMS[key].label}
-                    </button>
+                    </ChoiceButton>
                 ))}
             </div>
 
@@ -71,17 +62,17 @@ export function SharePanel({ data, insights }: { data: RewindData; insights?: Ai
             />
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Chip tone={text.length > meta.limit ? "attention" : "success"}>
+                <span
+                    className={cn(
+                        "font-mono text-xs",
+                        text.length > meta.limit ? "text-attention" : "text-muted-foreground",
+                    )}
+                >
                     {text.length.toLocaleString("en-US")} / {meta.limit.toLocaleString("en-US")}
-                </Chip>
+                </span>
                 <span className="text-xs text-muted-foreground">{meta.note}</span>
                 <div className="ml-auto flex gap-2">
                     <GhButton variant="outline" size="sm" onClick={copy}>
-                        {copied ? (
-                            <Check className="size-3.5 text-success" />
-                        ) : (
-                            <Copy className="size-3.5" />
-                        )}
                         {copied ? "Copied" : "Copy"}
                     </GhButton>
                     {link ? (
@@ -89,11 +80,12 @@ export function SharePanel({ data, insights }: { data: RewindData; insights?: Ai
                             size="sm"
                             onClick={() => window.open(link, "_blank", "noopener,noreferrer")}
                         >
-                            <ExternalLink className="size-3.5" />
                             Open {meta.label}
                         </GhButton>
                     ) : (
-                        <Chip>Copy caption, then upload the card</Chip>
+                        <span className="self-center text-xs text-muted-foreground">
+                            Copy the caption, then upload the card.
+                        </span>
                     )}
                 </div>
             </div>

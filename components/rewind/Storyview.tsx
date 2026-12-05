@@ -2,7 +2,7 @@
 
 import { format, parseISO } from "date-fns";
 import { useMemo } from "react";
-import { BookOpen, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 import { buildChapters } from "@/lib/chapters";
 import { toWeeks } from "@/lib/rewind-utils";
@@ -149,10 +149,7 @@ export function StoryView({ data }: { data: RewindData }) {
     if (!data.calendar || chapters.length === 0) {
         return (
             <Panel>
-                <PanelHeader
-                    icon={<BookOpen className="size-4" />}
-                    title="No chapters available yet"
-                />
+                <PanelHeader title="No chapters yet" />
                 <p className="text-sm text-muted-foreground">
                     {data.calendar
                         ? "There was not enough contribution activity in this calendar to form chapters."
@@ -166,31 +163,23 @@ export function StoryView({ data }: { data: RewindData }) {
     return (
         <Panel>
             <PanelHeader
-                icon={<BookOpen className="size-4" />}
                 title={`Your ${data.year}, in chapters`}
                 hint="Every line below is computed from your contribution calendar, with links to check it on GitHub."
             />
-            <Accordion
-                defaultValue={[chapters?.[0].id || "opening"]}
-                type="multiple"
-                className="space-y-3"
-            >
+            <Accordion defaultValue={[chapters?.[0].id || "opening"]} type="multiple">
                 {chapters.map((c, i) => (
                     <AccordionItem
                         key={c.id}
-                        defaultChecked={i === 0}
                         value={c.id}
-                        className="rounded-xl border border-border bg-(--elevated)/50 px-4"
+                        className="border-border last:border-b-0"
                     >
                         <AccordionTrigger className="gap-4 py-4 hover:no-underline">
                             <div className="flex min-w-0 flex-1 flex-col gap-3 text-left sm:flex-row sm:items-center sm:justify-between">
                                 <div className="min-w-0">
-                                    <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                                    <p className="text-xs font-normal text-muted-foreground">
                                         Chapter {i + 1}
                                     </p>
-                                    <h3 className="mt-0.5 text-base font-semibold tracking-tight">
-                                        {c.title}
-                                    </h3>
+                                    <h3 className="mt-0.5 text-base font-semibold">{c.title}</h3>
                                     <p className="mt-2 text-sm font-normal text-foreground">
                                         {c.headline}
                                     </p>

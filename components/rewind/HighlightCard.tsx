@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, Download, ImageIcon, Loader2, Share2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Panel, PanelHeader, GhButton, Chip } from "./primitives";
+import { Panel, PanelHeader, ChoiceButton, GhButton } from "./primitives";
 import { buildCardContent } from "@/lib/card-content";
 import { makeMeasure, paintScene } from "@/lib/card-paint";
 import { CARD_SIZES, buildCardScene, type CardFormat } from "@/lib/card-scene";
@@ -123,7 +123,7 @@ export function HighlightCard({
         try {
             await navigator.share({
                 files: [file],
-                title: `${content.name}'s ${data.year} GithubRewind`,
+                title: `${content.name}'s ${data.year} GitHub Rewind`,
                 text: `${content.persona}. ${content.line}`,
             });
         } catch {
@@ -134,7 +134,6 @@ export function HighlightCard({
     return (
         <Panel>
             <PanelHeader
-                icon={<ImageIcon className="size-4" />}
                 title="Your share card"
                 hint={size.hint}
                 action={
@@ -145,11 +144,6 @@ export function HighlightCard({
                             onClick={copyImage}
                             disabled={rendering}
                         >
-                            {copied ? (
-                                <Check className="size-3.5 text-success" />
-                            ) : (
-                                <Copy className="size-3.5" />
-                            )}
                             {copied ? "Copied" : "Copy image"}
                         </GhButton>
                         {canShareFiles ? (
@@ -159,17 +153,12 @@ export function HighlightCard({
                                 onClick={share}
                                 disabled={rendering}
                             >
-                                <Share2 className="size-3.5" />
                                 Share
                             </GhButton>
                         ) : null}
                         <GhButton size="sm" onClick={download} disabled={rendering}>
-                            {rendering ? (
-                                <Loader2 className="size-3.5 animate-spin" />
-                            ) : (
-                                <Download className="size-3.5" />
-                            )}
-                            PNG
+                            {rendering ? <Loader2 className="size-3.5 animate-spin" /> : null}
+                            Download PNG
                         </GhButton>
                     </div>
                 }
@@ -177,20 +166,9 @@ export function HighlightCard({
 
             <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Card format">
                 {FORMATS.map((key) => (
-                    <button
-                        key={key}
-                        type="button"
-                        onClick={() => setFormat(key)}
-                        aria-pressed={format === key}
-                        className={cn(
-                            "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
-                            format === key
-                                ? "border-primary bg-primary/10 text-primary"
-                                : "border-border bg-elevated text-muted-foreground hover:text-foreground",
-                        )}
-                    >
+                    <ChoiceButton key={key} active={format === key} onClick={() => setFormat(key)}>
                         {CARD_SIZES[key].label}
-                    </button>
+                    </ChoiceButton>
                 ))}
             </div>
 
@@ -204,19 +182,17 @@ export function HighlightCard({
                     ref={canvasRef}
                     className="block h-auto w-full"
                     role="img"
-                    aria-label={`GithubRewind ${data.year} share card for ${data.profile.login}: ${content.persona}`}
+                    aria-label={`GitHub Rewind ${data.year} share card for ${data.profile.login}: ${content.persona}`}
                 />
             </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-                <Chip tone={content.aiVoice ? "success" : "default"}>
-                    {content.aiVoice ? "AI persona & hook" : "Rule-based persona"}
-                </Chip>
-                <Chip>
-                    {content.weeks
-                        ? "Full-year fingerprint"
-                        : "Limited data: add a token for the fingerprint"}
-                </Chip>
-            </div>
+            <p className="mt-3 text-xs text-muted-foreground">
+                {content.aiVoice
+                    ? "Title and hook written by AI."
+                    : "Title and hook from rules, not AI."}{" "}
+                {content.weeks
+                    ? "Includes the full-year fingerprint."
+                    : "No fingerprint: add a token to include it."}
+            </p>
         </Panel>
     );
 }
