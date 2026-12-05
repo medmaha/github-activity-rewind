@@ -236,7 +236,7 @@ function eyebrow(ctx: Ctx, c: CardContent, x: number, y: number, scale = 1) {
         t: "text",
         x,
         y,
-        s: `Your ${c.year} dev type`,
+        s: c.eyebrow,
         size: 18 * scale,
         weight: 500,
         fill: C.muted,
@@ -348,7 +348,7 @@ function languageRows(ctx: Ctx, c: CardContent, x: number, y: number, w: number,
         t: "text",
         x,
         y,
-        s: "Top languages",
+        s: c.languagesHeading,
         size: 17 * scale,
         weight: 600,
         fill: C.muted,
@@ -399,7 +399,7 @@ function languageBar(ctx: Ctx, c: CardContent, x: number, y: number, w: number, 
         t: "text",
         x,
         y,
-        s: "Top languages",
+        s: c.languagesHeading,
         size: 16 * scale,
         weight: 600,
         fill: C.muted,
@@ -524,7 +524,7 @@ function skyline(ctx: Ctx, c: CardContent, x: number, y: number, w: number, h: n
         t: "text",
         x: x + w / 2,
         y: top + h + 30 * scale,
-        s: "Each bar is one week",
+        s: c.weeklyChartHint,
         size: 14 * scale,
         weight: 500,
         fill: C.muted,
@@ -532,7 +532,15 @@ function skyline(ctx: Ctx, c: CardContent, x: number, y: number, w: number, h: n
     });
 }
 
-function footer(ctx: Ctx, x: number, right: number, y: number, host: string, scale = 1) {
+function footer(
+    ctx: Ctx,
+    c: CardContent,
+    x: number,
+    right: number,
+    y: number,
+    host: string,
+    scale = 1,
+) {
     const { ops } = ctx;
     ops.push({
         t: "text",
@@ -547,7 +555,7 @@ function footer(ctx: Ctx, x: number, right: number, y: number, host: string, sca
         t: "text",
         x: right,
         y,
-        s: `Make yours at ${host}`,
+        s: `${c.footerCtaPrefix} ${host}`,
         size: 16 * scale,
         weight: 600,
         fill: "#79b8ff",
@@ -627,7 +635,7 @@ function landscape(ctx: Ctx, c: CardContent, host: string) {
             t: "text",
             x: rx + rw / 2,
             y: 124,
-            s: "Fingerprint",
+            s: c.fingerprintHeading,
             size: 16,
             weight: 600,
             fill: C.muted,
@@ -640,7 +648,7 @@ function landscape(ctx: Ctx, c: CardContent, host: string) {
 
     if (c.weeks) skyline(ctx, c, pad, 498, W - pad * 2, 40);
     else if (c.axes) languageBar(ctx, c, pad, 500, W - pad * 2);
-    footer(ctx, pad, W - pad, H - 36, host);
+    footer(ctx, c, pad, W - pad, H - 36, host);
 }
 
 function portrait(ctx: Ctx, c: CardContent, host: string) {
@@ -704,7 +712,7 @@ function portrait(ctx: Ctx, c: CardContent, host: string) {
             t: "text",
             x: W / 2,
             y: bandTop + 14,
-            s: "Fingerprint",
+            s: c.fingerprintHeading,
             size: 17,
             weight: 600,
             fill: C.muted,
@@ -719,7 +727,7 @@ function portrait(ctx: Ctx, c: CardContent, host: string) {
 
     if (c.weeks) skyline(ctx, c, pad, 1140, colW, 74, 1.25);
     else if (c.axes) languageBar(ctx, c, pad, 1130, colW, 1.25);
-    footer(ctx, pad, W - pad, H - 50, host, 1.15);
+    footer(ctx, c, pad, W - pad, H - 50, host, 1.15);
 }
 
 export function buildCardScene(

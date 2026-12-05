@@ -3,8 +3,7 @@ import { toWeeks } from "./rewind-utils";
 import type { AiInsights, RewindData } from "./rewind-types";
 
 /**
- * What goes ON the share card, decided by rules (never by AI), so the card is useful the moment
- * a rewind exists. AI only upgrades the wording of the persona and the hook line when available.
+ * Numeric content stays deterministic; generated copy can replace the default labels and wording.
  */
 
 export type CardStat = { value: string; label: string };
@@ -18,15 +17,20 @@ export type CardContent = {
     persona: string;
     /** One sentence under the persona. */
     line: string;
+    eyebrow: string;
     /** Exactly three, chosen for this person. */
     stats: CardStat[];
     /** Fingerprint axes (0-100), null without a full-year calendar. */
     axes: { label: string; value: number }[] | null;
+    languagesHeading: string;
+    fingerprintHeading: string;
+    weeklyChartHint: string;
+    footerCtaPrefix: string;
     /** One bar per week, null without a calendar. */
     weeks: { total: number }[] | null;
     peak: { index: number; label: string } | null;
     languages: { name: string; percent: number }[];
-    /** Whether the persona came from the AI (true) or from the rules (false). */
+    /** Whether the card uses AI-generated copy. */
     aiVoice: boolean;
 };
 
@@ -56,6 +60,7 @@ export function buildCardContent(data: RewindData, insights?: AiInsights | null)
     const t = data.totals;
     const cal = data.calendar;
     const fp = buildFingerprint(data);
+    const aiCard = insights?.highlightCard;
 
     // Hero + candidates
     const total = cal ? cal.totalContributions : t.commitsThisYear;
@@ -74,7 +79,7 @@ export function buildCardContent(data: RewindData, insights?: AiInsights | null)
             const w = weeks[best]!;
             peak = {
                 index: best,
-                label: `Busiest week: ${monthDay(w.start)}–${monthDay(w.end)} (${nf(w.total)})`,
+                label: `${aiCard?.peakPrefix?.trim() || "Busiest week"}: ${monthDay(w.start)}–${monthDay(w.end)} (${nf(w.total)})`,
             };
         }
     }
@@ -148,14 +153,18 @@ export function buildCardContent(data: RewindData, insights?: AiInsights | null)
 
     // Words
     const lead = fp?.traits[0];
-    const aiPersona = insights?.personaTitle?.trim();
+    const aiPersona = aiCard?.personaTitle?.trim() || insights?.personaTitle?.trim();
     const persona = aiPersona || lead?.label || `${data.year} in code`;
-    const aiLine = insights?.headline?.trim();
+    const aiLine = aiCard?.headline?.trim() || insights?.headline?.trim();
     const line = aiLine
         ? sentence(aiLine)
         : lead
           ? sentence(lead.evidence)
           : `${compact(total)} ${hero.label} across ${nf(t.activeDays)} active days.`;
+    const cardStats = stats.slice(0, 3).map((stat, index) => ({
+        ...stat,
+        label: aiCard?.statLabels?.[index]?.trim() || stat.label,
+    }));
 
     return {
         login: data.profile.login,
@@ -164,8 +173,18 @@ export function buildCardContent(data: RewindData, insights?: AiInsights | null)
         avatarUrl: data.profile.avatarUrl,
         persona,
         line,
-        stats: stats.slice(0, 3),
-        axes: fp?.axes ? fp.axes.map((a) => ({ label: a.label, value: a.value })) : null,
+        eyebrow: aiCard?.eyebrow?.trim() || `Your ${data.year} dev type`,
+        stats: cardStats,
+        axes: fp?.axes
+            ? fp.axes.map((axis, index) => ({
+                  label: aiCard?.axisLabels?.[index]?.trim() || axis.label,
+                  value: axis.value,
+              }))
+            : null,
+        languagesHeading: aiCard?.languagesHeading?.trim() || "Top languages",
+        fingerprintHeading: aiCard?.fingerprintHeading?.trim() || "Fingerprint",
+        weeklyChartHint: aiCard?.weeklyChartHint?.trim() || "Each bar is one week",
+        footerCtaPrefix: aiCard?.footerCtaPrefix?.trim() || "Make yours at",
         weeks: weeks ? weeks.map((w) => ({ total: w.total })) : null,
         peak,
         languages: data.languages.slice(0, 5).map((l) => ({ name: l.name, percent: l.percent })),

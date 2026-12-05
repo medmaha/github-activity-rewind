@@ -17,8 +17,8 @@ export default function InsightsPage() {
                     <PageTitle title="Insights">
                         Download a shareable card or generate a written recap to post alongside it.
                     </PageTitle>
-                    <HighlightCard data={data} insights={insights} />
                     <InsightsPanel data={data} />
+                    <HighlightCard data={data} insights={insights} />
                     <SharePanel data={data} insights={insights} />
                 </main>
             ) : null}

@@ -22,10 +22,7 @@ async function loadAvatar(url: string): Promise<HTMLImageElement | null> {
 
 const FORMATS = Object.keys(CARD_SIZES) as CardFormat[];
 
-/**
- * The share card. It works from rules alone (persona and stats come from the fingerprint and the
- * calendar), and the AI voice, when present, only upgrades the persona and hook wording.
- */
+/** The share card keeps its measured data fixed while allowing AI-generated copy. */
 export function HighlightCard({
     data,
     insights,
@@ -39,9 +36,30 @@ export function HighlightCard({
     const [format, setFormat] = useState<CardFormat>("landscape");
     const [rendering, setRendering] = useState(true);
     const [copied, setCopied] = useState(false);
-    const [aiVersion, setAIVersion] = useState(false);
 
-    const content = useMemo(() => buildCardContent(data, insights), [data, insights]);
+    const hasAiCard = useMemo(() => {
+        return (
+            !!insights?.highlightCard &&
+            typeof insights.highlightCard.personaTitle === "string" &&
+            typeof insights.highlightCard.headline === "string" &&
+            Array.isArray(insights.highlightCard.statLabels) &&
+            insights.highlightCard.statLabels.length === 3 &&
+            Array.isArray(insights.highlightCard.axisLabels) &&
+            typeof insights.highlightCard.eyebrow === "string" &&
+            typeof insights.highlightCard.languagesHeading === "string" &&
+            typeof insights.highlightCard.fingerprintHeading === "string" &&
+            typeof insights.highlightCard.weeklyChartHint === "string" &&
+            typeof insights.highlightCard.peakPrefix === "string" &&
+            typeof insights.highlightCard.footerCtaPrefix === "string"
+        );
+    }, [insights]);
+
+    const [aiVersion, setAIVersion] = useState(hasAiCard);
+
+    const content = useMemo(
+        () => buildCardContent(data, aiVersion ? insights : null),
+        [data, insights, aiVersion],
+    );
     const size = CARD_SIZES[format];
 
     const draw = useCallback(async () => {
@@ -69,6 +87,12 @@ export function HighlightCard({
     useEffect(() => {
         void draw();
     }, [draw]);
+
+    useEffect(() => {
+        if (insights?.highlightCard) {
+            setAIVersion(hasAiCard);
+        }
+    }, [insights?.highlightCard]);
 
     const toBlob = () =>
         new Promise<Blob | null>((resolve) => {
@@ -175,7 +199,12 @@ export function HighlightCard({
                         {CARD_SIZES[key].label}
                     </ChoiceButton>
                 ))}
-                <ChoiceButton active={aiVersion} onClick={() => setAIVersion((p) => !p)}>
+                <ChoiceButton
+                    active={aiVersion}
+                    disabled={!hasAiCard}
+                    title={!hasAiCard ? "Generate an AI recap below to unlock the AI card." : ""}
+                    onClick={() => setAIVersion((p) => !p)}
+                >
                     AI Version
                 </ChoiceButton>
             </div>

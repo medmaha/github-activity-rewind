@@ -2,15 +2,17 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Panel, PanelHeader, ChoiceButton, GhButton } from "./primitives";
-import { PLATFORMS, buildShareText, shareUrl, type Platform } from "@/lib/rewind-share";
+import { PLATFORMS, buildShareText, clamp, shareUrl, type Platform } from "@/lib/rewind-share";
 import type { AiInsights, RewindData } from "@/lib/rewind-types";
 import { cn } from "@/lib/utils";
 
 export function SharePanel({ data, insights }: { data: RewindData; insights?: AiInsights | null }) {
     const [platform, setPlatform] = useState<Platform>("linkedin");
+    const [aiVersion, setAIVersion] = useState(false);
     const [copied, setCopied] = useState(false);
 
-    const text = useMemo(
+    const meta = PLATFORMS[platform];
+    const standardText = useMemo(
         () =>
             buildShareText(
                 data,
@@ -20,7 +22,8 @@ export function SharePanel({ data, insights }: { data: RewindData; insights?: Ai
             ),
         [data, insights, platform],
     );
-    const meta = PLATFORMS[platform];
+    const aiCaption = insights?.socialPosts?.[platform]?.trim();
+    const text = aiVersion && aiCaption ? clamp(aiCaption, meta.limit) : standardText;
     const link = shareUrl(platform, text, data.profile.htmlUrl);
 
     async function copy() {
@@ -51,6 +54,28 @@ export function SharePanel({ data, insights }: { data: RewindData; insights?: Ai
                         {PLATFORMS[key].label}
                     </ChoiceButton>
                 ))}
+            </div>
+
+            <div
+                className="mt-3 flex flex-wrap items-center gap-2"
+                role="group"
+                aria-label="Caption version"
+            >
+                <ChoiceButton active={!aiVersion} onClick={() => setAIVersion(false)}>
+                    Standard
+                </ChoiceButton>
+                <ChoiceButton
+                    active={aiVersion}
+                    disabled={!aiCaption}
+                    onClick={() => setAIVersion(true)}
+                >
+                    AI version
+                </ChoiceButton>
+                {!aiCaption ? (
+                    <span className="text-xs text-muted-foreground">
+                        Generate an AI recap below to unlock generated captions.
+                    </span>
+                ) : null}
             </div>
 
             <textarea
