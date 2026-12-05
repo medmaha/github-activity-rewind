@@ -22,7 +22,6 @@ function ComparisonRow({
     current: number;
 }) {
     const delta = current - previous;
-    // A percentage on a tiny baseline misleads (2 -> 6 is "+200%"), so show it from 10 up only.
     const percent = previous >= MIN_BASE_FOR_PERCENT ? Math.round((delta / previous) * 100) : null;
     const TrendIcon = delta > 0 ? ArrowUp : delta < 0 ? ArrowDown : ArrowRight;
     const tone = delta > 0 ? "success" : delta < 0 ? "attention" : "default";
@@ -36,48 +35,43 @@ function ComparisonRow({
                 ? `+${nf(delta)} (new)`
                 : `${sign}${nf(delta)}`;
 
-    const currentYear = nf(current);
-    const previousYear = nf(previous);
     return (
-        <div className="flex flex-col gap-2 py-2.5 sm:grid sm:grid-cols-[1fr_5rem_5rem_auto] sm:items-center sm:gap-3">
-            <span className="min-w-0 text-sm">
-                <span className="block font-medium text-foreground">{label}</span>
-                <span className="block text-xs text-muted-foreground">{description}</span>
-            </span>
-            <div className="flex items-center justify-between gap-3 sm:contents">
-                <span className="font-mono text-sm tabular-nums sm:text-right">
-                    <span className="mr-1 text-xs text-muted-foreground sm:hidden">
-                        {previousYear}:
-                    </span>
-                    {nf(previous)}
+        <tr className="border-b border-border last:border-0 hover:bg-elevated/40">
+            <th scope="row" className="py-3 pr-4 text-left font-medium text-foreground">
+                {label}
+                <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                    {description}
                 </span>
-                <span className="font-mono text-sm tabular-nums sm:text-right">
-                    <span className="mr-1 text-xs text-muted-foreground sm:hidden">
-                        {currentYear}:
-                    </span>
-                    {nf(current)}
-                </span>
+            </th>
+            <td className="whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums">
+                {nf(previous)}
+            </td>
+            <td className="whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums">
+                {nf(current)}
+            </td>
+            <td className="whitespace-nowrap py-3 pl-3 text-right">
                 <Chip tone={tone}>
-                    <TrendIcon className="size-3" />
+                    <TrendIcon aria-hidden="true" className="size-3" />
                     {change}
                 </Chip>
-            </div>
-        </div>
+            </td>
+        </tr>
     );
 }
 
-export function YearComparison({ data }: { data: RewindData }) {
+export function YearComparison({ data, embedded }: { data: RewindData; embedded?: boolean }) {
     if (!data.comparison || !data.calendar) {
         const message = !data.calendar
             ? "Add a read-only GitHub token when generating your rewind to compare contribution calendars across years."
             : "The previous-year contribution calendar could not be loaded. Run a new rewind to retry the comparison.";
-
-        return (
-            <Panel>
+        const content = (
+            <>
                 <PanelHeader title="Year over year" />
                 <p className="text-sm text-muted-foreground">{message}</p>
-            </Panel>
+            </>
         );
+
+        return embedded ? content : <Panel>{content}</Panel>;
     }
 
     const previous = data.comparison.calendar;
@@ -120,29 +114,44 @@ export function YearComparison({ data }: { data: RewindData }) {
             current: activeDays(current),
         },
     ];
+    const period =
+        data.year === new Date().getUTCFullYear()
+            ? `Year to date through today, compared with the same dates in ${data.comparison.year}.`
+            : `Full calendar years ${data.comparison.year} and ${data.year}.`;
 
-    return (
-        <Panel>
-            <PanelHeader
-                title="Year over year"
-                hint="Contribution calendar totals, compared over matching periods"
-            />
-            <div className="hidden grid-cols-[1fr_5rem_5rem_auto] gap-3 pb-2 text-xs text-muted-foreground sm:grid">
-                <span>Metric</span>
-                <span className="text-right">{data.comparison.year}</span>
-                <span className="text-right">{data.year}</span>
-                <span>Change</span>
+    const content = (
+        <>
+            <PanelHeader title="Year over year" hint="Contribution activity by category" />
+            <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] border-collapse text-sm">
+                    <caption className="caption-bottom pt-3 text-left text-xs text-muted-foreground">
+                        {period}
+                    </caption>
+                    <thead>
+                        <tr className="border-b border-border text-xs text-muted-foreground">
+                            <th scope="col" className="py-2 pr-4 text-left font-medium">
+                                Metric
+                            </th>
+                            <th scope="col" className="px-3 py-2 text-right font-medium">
+                                {data.comparison.year}
+                            </th>
+                            <th scope="col" className="px-3 py-2 text-right font-medium">
+                                {data.year}
+                            </th>
+                            <th scope="col" className="py-2 pl-3 text-right font-medium">
+                                Change
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.map((row) => (
+                            <ComparisonRow key={row.label} {...row} />
+                        ))}
+                    </tbody>
+                </table>
             </div>
-            <div className="divide-y divide-border border-t border-border">
-                {rows.map((row) => (
-                    <ComparisonRow key={row.label} {...row} />
-                ))}
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-                {data.year === new Date().getUTCFullYear()
-                    ? `Comparing year to date through today with the same dates in ${data.comparison.year}.`
-                    : `Comparing full calendar years ${data.comparison.year} and ${data.year}.`}
-            </p>
-        </Panel>
+        </>
     );
+
+    return embedded ? content : <Panel>{content}</Panel>;
 }

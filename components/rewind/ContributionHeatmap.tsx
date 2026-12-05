@@ -10,7 +10,7 @@ const CELL = 11;
 const GAP = 3;
 const STEP = CELL + GAP;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const COLORS = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
+const COLORS = ["#282a2c", "#0e4429", "#006d32", "#26a641", "#39d353"];
 
 export function ContributionHeatmap({ data }: { data: RewindData }) {
     const cal = data.calendar;

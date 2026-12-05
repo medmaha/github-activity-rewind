@@ -1,91 +1,77 @@
 import { Star } from "lucide-react";
-
 import { Panel, PanelHeader, Chip } from "./primitives";
 import type { RewindData } from "@/lib/rewind-types";
 
 const nf = (n: number) => n.toLocaleString("en-US");
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-    return (
-        <div className="bg-card px-4 py-3">
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="mt-1 font-mono text-2xl font-semibold tabular-nums">{value}</dd>
-            {sub ? <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p> : null}
-        </div>
-    );
-}
-
-export function StatsGrid({ data }: { data: RewindData }) {
+export function ProfileAndStatsBar({ data }: { data: RewindData }) {
     const t = data.totals;
-    return (
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border lg:grid-cols-4">
-            <Stat label="Commits" value={nf(t.commitsThisYear)} sub={`in ${data.year}`} />
-            <Stat label="Pull requests" value={nf(t.prs)} sub={`${nf(t.prsMerged)} merged`} />
-            <Stat label="Issues" value={nf(t.issues)} sub={`${nf(t.reviews)} reviews`} />
-            <Stat
-                label="Repositories"
-                value={nf(t.repos)}
-                sub={`${nf(t.reposCreatedThisYear)} created this year`}
-            />
-            <Stat label="Stars earned" value={nf(t.stars)} sub={`${nf(t.forks)} forks`} />
-            <Stat
-                label="Lines of code"
-                value={`~${nf(t.estimatedLinesOfCode)}`}
-                sub="estimated from repo size"
-            />
-            <Stat
-                label="Longest streak"
-                value={`${t.longestStreak}d`}
-                sub={`${t.activeDays} active days tracked`}
-            />
-            <Stat
-                label="Followers"
-                value={nf(data.profile.followers)}
-                sub={`following ${nf(data.profile.following)}`}
-            />
-        </dl>
-    );
-}
-
-export function ProfileWidget({ data }: { data: RewindData }) {
     const joined = new Date(data.profile.createdAt).getUTCFullYear();
+
+    const kpis = [
+        { label: "Commits", value: nf(t.commitsThisYear), sub: `${t.activeDays} active days` },
+        { label: "Pull requests", value: nf(t.prs), sub: `${nf(t.prsMerged)} merged` },
+        {
+            label: "Reviews & issues",
+            value: nf(t.reviews + t.issues),
+            sub: `${nf(t.reviews)} reviews · ${nf(t.issues)} issues`,
+        },
+        {
+            label: "Longest streak",
+            value: `${t.longestStreak}d`,
+            sub: `${nf(t.stars)} stars · ${nf(t.repos)} repos`,
+        },
+    ];
+
     return (
-        <Panel className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <img
-                src={data.profile.avatarUrl}
-                alt={`${data.profile.login} avatar`}
-                className="size-16 rounded-full border border-border-strong sm:size-20"
-                loading="lazy"
-            />
-            <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h2 className="truncate text-lg font-semibold">
-                        {data.profile.name ?? data.profile.login}
-                    </h2>
-                    <span className="font-mono text-sm text-muted-foreground">
-                        @{data.profile.login}
-                    </span>
-                    <Chip tone={data.scope === "authenticated" ? "success" : "default"}>
-                        {data.scope === "authenticated" ? "private + public" : "public only"}
-                    </Chip>
+        <div className="space-y-3">
+            <Panel className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center py-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                    <img
+                        src={data.profile.avatarUrl}
+                        alt={`${data.profile.login} avatar`}
+                        className="size-12 rounded-full border border-border-strong shrink-0"
+                        loading="lazy"
+                    />
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h1 className="truncate text-lg font-medium">
+                                {data.profile.name ?? data.profile.login}
+                            </h1>
+                            <span className="font-mono text-xs text-muted-foreground">
+                                @{data.profile.login}
+                            </span>
+                            <Chip tone={data.scope === "authenticated" ? "success" : "default"}>
+                                {data.scope === "authenticated"
+                                    ? "private + public"
+                                    : "public only"}
+                            </Chip>
+                        </div>
+                        <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                            <span>Joined {joined}</span>
+                            <span>{nf(data.profile.followers)} followers</span>
+                            <span>~{nf(t.estimatedLinesOfCode)} est. LOC</span>
+                            {data.profile.location ? <span>{data.profile.location}</span> : null}
+                        </p>
+                    </div>
                 </div>
-                {data.profile.bio ? (
-                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                        {data.profile.bio}
-                    </p>
-                ) : null}
-                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    <span>Joined {joined}</span>
-                    {data.profile.location ? <span>{data.profile.location}</span> : null}
-                    {data.profile.company ? <span>{data.profile.company}</span> : null}
-                    <span>{nf(data.totals.forks)} forks</span>
-                    <span>{nf(data.totals.privateRepos)} private repos</span>
-                </p>
-            </div>
-            <p className="shrink-0 font-mono text-4xl font-semibold tabular-nums sm:text-5xl">
-                {data.year}
-            </p>
-        </Panel>
+                <span className="font-mono text-3xl font-medium tabular-nums text-primary shrink-0">
+                    {data.year}
+                </span>
+            </Panel>
+
+            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {kpis.map((item) => (
+                    <div key={item.label} className="surface px-4 py-3">
+                        <dt className="text-xs text-muted-foreground">{item.label}</dt>
+                        <dd className="mt-1 font-mono text-2xl font-medium tabular-nums">
+                            {item.value}
+                        </dd>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{item.sub}</p>
+                    </div>
+                ))}
+            </dl>
+        </div>
     );
 }
 
@@ -99,12 +85,12 @@ export function LanguagesWidget({ data }: { data: RewindData }) {
     ];
     return (
         <div>
-            <PanelHeader title="Languages" hint="By bytes across top repositories" />
+            <PanelHeader title="Languages" hint="Share of code across top repositories" />
             {data.languages.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No language data available.</p>
             ) : (
                 <>
-                    <div className="flex h-2 w-full overflow-hidden rounded-sm bg-elevated">
+                    <div className="flex h-2 w-full overflow-hidden rounded-full bg-elevated">
                         {data.languages.map((lang, i) => (
                             <div
                                 key={lang.name}
@@ -124,7 +110,7 @@ export function LanguagesWidget({ data }: { data: RewindData }) {
                             >
                                 <span className="flex min-w-0 items-center gap-2 text-sm">
                                     <span
-                                        className="size-2.5 shrink-0 rounded-full"
+                                        className="size-2 shrink-0 rounded-full"
                                         style={{ background: colors[i % colors.length] }}
                                     />
                                     <span className="truncate">{lang.name}</span>
@@ -146,24 +132,24 @@ export function ActivityWidget({ data }: { data: RewindData }) {
     return (
         <div>
             <PanelHeader
-                title="Activity by month"
+                title="Monthly activity"
                 hint={
                     data.calendar
-                        ? `Contributions per month in ${data.year} (commits, PRs, reviews, issues)`
-                        : "Push activity from the public event feed, which only covers ~90 days. Add a token for the full year."
+                        ? `Contributions per month in ${data.year}`
+                        : "Recent public push activity (~30 days)"
                 }
             />
             <div className="flex h-40 items-end gap-1.5">
                 {data.monthly.map((m) => (
                     <div
                         key={m.month}
-                        title={`${m.month} ${data.year}: ${m.contributions.toLocaleString("en-US")} ${data.calendar ? "contributions" : "push commits"}`}
+                        title={`${m.month} ${data.year}: ${m.contributions.toLocaleString("en-US")}`}
                         className="group flex h-full flex-1 flex-col items-center gap-1.5"
                     >
                         <div className="relative flex w-full flex-1 items-end">
                             <div
-                                className="w-full rounded-t-sm bg-chart-2"
-                                style={{ height: `${Math.max(3, (m.contributions / max) * 100)}%` }}
+                                className="w-full rounded-t-md bg-primary/80 transition-colors group-hover:bg-primary"
+                                style={{ height: `${Math.max(4, (m.contributions / max) * 100)}%` }}
                             />
                             <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 font-mono text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100">
                                 {m.contributions}
@@ -179,29 +165,19 @@ export function ActivityWidget({ data }: { data: RewindData }) {
     );
 }
 
-export function LanguagesAndActivityWidgets({ data }: { data: RewindData }) {
-    return (
-        <Panel className="grid gap-4 sm:grid-cols-2">
-            <LanguagesWidget data={data} />
-            <ActivityWidget data={data} />
-        </Panel>
-    );
-}
-
 export function ReposWidget({ data }: { data: RewindData }) {
-    const repoLimit = Math.max(3, data.achievements.length);
     const activeRepos = data.calendar?.repoCommits;
 
     return (
-        <Panel className="flex max-h-86 min-h-0 flex-col">
+        <div>
             <PanelHeader
-                title={activeRepos ? "Most active repositories this year" : "Top repositories"}
-                hint={activeRepos ? `By commits in ${data.year}` : "Ranked by stars"}
+                title={activeRepos ? `Most active in ${data.year}` : "Top repositories"}
+                hint={activeRepos ? "By commits this year" : "Ranked by stars"}
             />
-            <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+            <ul className="divide-y divide-border">
                 {activeRepos
-                    ? activeRepos.slice(0, repoLimit).map((repo) => {
-                          const content = (
+                    ? activeRepos.slice(0, 6).map((repo) => {
+                          const row = (
                               <>
                                   <span className="min-w-0 truncate text-sm font-medium">
                                       {repo.fullName}
@@ -211,88 +187,73 @@ export function ReposWidget({ data }: { data: RewindData }) {
                                   </span>
                               </>
                           );
-
                           return (
                               <li key={repo.fullName}>
                                   {repo.isPrivate ? (
-                                      <div className="flex items-start justify-between gap-3 py-2.5">
-                                          {content}
+                                      <div className="flex items-center justify-between gap-3 py-2.5">
+                                          {row}
                                       </div>
                                   ) : (
                                       <a
                                           href={repo.url}
                                           target="_blank"
                                           rel="noreferrer"
-                                          className="flex items-start justify-between gap-3 py-2.5 text-primary hover:bg-elevated"
+                                          className="flex items-center justify-between gap-3 rounded-lg px-1.5 py-2.5 text-primary hover:bg-elevated"
                                       >
-                                          {content}
+                                          {row}
                                       </a>
                                   )}
                               </li>
                           );
                       })
-                    : data.topRepos.slice(0, repoLimit).map((repo) => (
+                    : data.topRepos.slice(0, 6).map((repo) => (
                           <li key={repo.fullName}>
                               <a
                                   href={repo.url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="flex items-start justify-between gap-3 py-2.5 hover:bg-elevated"
+                                  className="flex items-center justify-between gap-3 rounded-lg px-1.5 py-2.5 hover:bg-elevated"
                               >
                                   <span className="min-w-0">
                                       <span className="block truncate text-sm font-medium text-primary">
                                           {repo.name}
                                       </span>
-                                      <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
+                                      <span className="line-clamp-1 block text-xs text-muted-foreground">
                                           {repo.description ?? "No description"}
                                       </span>
                                   </span>
-                                  <span className="flex shrink-0 items-center gap-3 font-mono text-xs text-muted-foreground">
-                                      {repo.language ? <span>{repo.language}</span> : null}
-                                      <span className="inline-flex items-center gap-1">
-                                          <Star className="size-3" /> {nf(repo.stars)}
-                                      </span>
+                                  <span className="flex shrink-0 items-center gap-2 font-mono text-xs text-muted-foreground">
+                                      <Star className="size-3" /> {nf(repo.stars)}
                                   </span>
                               </a>
                           </li>
                       ))}
-                {activeRepos
-                    ? activeRepos.length === 0 && (
-                          <li className="py-2.5 text-sm text-muted-foreground">
-                              No repositories with commits found.
-                          </li>
-                      )
-                    : data.topRepos.length === 0 && (
-                          <li className="py-2.5 text-sm text-muted-foreground">
-                              No repositories found.
-                          </li>
-                      )}
             </ul>
-        </Panel>
+        </div>
     );
 }
 
 export function AchievementsWidget({ data }: { data: RewindData }) {
     const tones = { gold: "attention", silver: "primary", bronze: "default" } as const;
     return (
-        <Panel className="flex max-h-86 min-h-0 flex-col">
-            <PanelHeader title="Achievements" hint="Unlocked from your activity" />
-            <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
-                {data.achievements.map((a) => (
-                    <li key={a.id} className="py-2 pr-1">
-                        <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-medium">{a.title}</span>
-                            <Chip tone={tones[a.tier]}>{a.tier}</Chip>
+        <div>
+            <PanelHeader title="Milestones" hint={`${data.achievements.length} unlocked`} />
+            <ul className="divide-y divide-border">
+                {data.achievements.slice(0, 6).map((a) => (
+                    <li key={a.id} className="flex items-center justify-between gap-3 py-2.5">
+                        <div className="min-w-0">
+                            <p className="text-sm font-medium">{a.title}</p>
+                            <p className="text-xs text-muted-foreground">{a.description}</p>
                         </div>
-                        <p className="mt-1 text-xs text-muted-foreground">{a.description}</p>
+                        <Chip tone={tones[a.tier]}>{a.tier}</Chip>
                     </li>
                 ))}
                 {data.achievements.length === 0 ? (
                     <li className="py-2.5 text-sm text-muted-foreground">
-                        No achievements unlocked yet.
+                        No milestones unlocked yet.
                     </li>
                 ) : null}
             </ul>
-        </Panel>
+        </div>
     );
 }

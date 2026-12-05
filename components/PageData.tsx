@@ -1,41 +1,57 @@
+// components/PageData.tsx
 "use client";
+
+import { useState } from "react";
 import { useRewindStore } from "@/store/rewind-store";
 import {
     AchievementsWidget,
-    LanguagesAndActivityWidgets,
-    ProfileWidget,
+    ActivityWidget,
+    LanguagesWidget,
+    ProfileAndStatsBar,
     ReposWidget,
-    StatsGrid,
 } from "./rewind/StatsWidgets";
-import { Panel, PanelHeader } from "./rewind/primitives";
+import { Panel, StudioTabs } from "./rewind/primitives";
 import { YearComparison } from "./rewind/YearComparison";
 import { ContributionHeatmap } from "./rewind/ContributionHeatmap";
 
+type RewindTab = "trends" | "repos" | "compare";
+
 export default function PageData() {
     const data = useRewindStore((state) => state.data);
+    const [tab, setTab] = useState<RewindTab>("trends");
+
     if (!data) return null;
 
+    const tabs: { id: RewindTab; label: string }[] = [
+        { id: "trends", label: "Languages & Monthly" },
+        { id: "repos", label: "Repos & Milestones" },
+        { id: "compare", label: "Year over Year" },
+    ];
+
     return (
-        <div className="space-y-4">
-            <ProfileWidget data={data} />
-            <StatsGrid data={data} />
+        <div className="space-y-3">
+            <ProfileAndStatsBar data={data} />
             <ContributionHeatmap data={data} />
-            <LanguagesAndActivityWidgets data={data} />
-            <div className="grid gap-4 lg:grid-cols-2">
-                <ReposWidget data={data} />
-                <AchievementsWidget data={data} />
-            </div>
-            <YearComparison data={data} />
-            {data.notes.length ? (
-                <Panel>
-                    <PanelHeader title="Data notes" />
-                    <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
-                        {data.notes.map((note) => (
-                            <li key={note}>{note}</li>
-                        ))}
-                    </ul>
-                </Panel>
-            ) : null}
+
+            <Panel className="space-y-4">
+                <StudioTabs tabs={tabs} value={tab} onChange={setTab} />
+
+                {tab === "trends" ? (
+                    <div className="grid gap-6 md:grid-cols-2">
+                        <LanguagesWidget data={data} />
+                        <ActivityWidget data={data} />
+                    </div>
+                ) : null}
+
+                {tab === "repos" ? (
+                    <div className="grid gap-6 md:grid-cols-2">
+                        <ReposWidget data={data} />
+                        <AchievementsWidget data={data} />
+                    </div>
+                ) : null}
+
+                {tab === "compare" ? <YearComparison data={data} embedded /> : null}
+            </Panel>
         </div>
     );
 }
