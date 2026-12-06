@@ -38,7 +38,7 @@ export function SharePanel({ data, insights }: { data: RewindData; insights?: Ai
     }
 
     return (
-        <Panel>
+        <Panel data-tour="share-panel">
             <PanelHeader
                 title="Share your rewind"
                 hint="Captions that match your card. Paste them next to the image."
@@ -61,19 +61,24 @@ export function SharePanel({ data, insights }: { data: RewindData; insights?: Ai
                 role="group"
                 aria-label="Caption version"
             >
-                <ChoiceButton active={!aiVersion} onClick={() => setAIVersion(false)}>
+                <ChoiceButton
+                    variant="ghost"
+                    active={!aiVersion}
+                    onClick={() => setAIVersion(false)}
+                >
                     Summary
                 </ChoiceButton>
                 <ChoiceButton
                     active={aiVersion}
                     disabled={!aiCaption}
+                    variant="ghost"
                     onClick={() => setAIVersion(true)}
                 >
                     Generated
                 </ChoiceButton>
                 {!aiCaption ? (
                     <span className="text-xs text-muted-foreground">
-                        Generate an AI recap below to unlock generated captions.
+                        Generate an AI recap above to unlock generated captions.
                     </span>
                 ) : null}
             </div>
@@ -81,9 +86,9 @@ export function SharePanel({ data, insights }: { data: RewindData; insights?: Ai
             <textarea
                 readOnly
                 value={text}
-                rows={6}
+                rows={9}
                 aria-label={`${meta.label} caption`}
-                className="mt-3 w-full resize-y rounded-md border border-border bg-background p-3 font-mono text-xs leading-relaxed text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                className="mt-3 w-full resize-none rounded-md border max-md:text-base! border-border bg-background p-3 font-mono text-xs leading-relaxed text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
             />
 
             <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -96,8 +96,8 @@ const C = {
     text: "#e3e3e3",
     soft: "#c4c7c5",
     muted: "#9aa0a6",
-    blue: "#8ab4f8",
     green: "#81c995",
+    primary: "#8ab4f8",
     amber: "#fdd663",
     purple: "#c58af9",
 };
@@ -310,7 +310,7 @@ function radar(ctx: Ctx, c: CardContent, cx: number, cy: number, r: number, scal
         ops.push({ t: "line", x1: cx, y1: cy, x2: x, y2: y, stroke: C.border, lw: 1.5 });
     });
     const pts = axes.map((a, i) => at(i, (r * Math.max(a.value, 4)) / 100));
-    ops.push({ t: "poly", pts, fill: C.blue, alpha: 0.3 });
+    ops.push({ t: "poly", pts, fill: C.primary, alpha: 0.3 });
     ops.push({ t: "poly", pts, stroke: "#58a6ff", lw: 3 * scale });
     pts.forEach(([x, y]) => ops.push({ t: "circle", x, y, r: 5 * scale, fill: "#79b8ff" }));
     axes.forEach((a, i) => {
@@ -386,7 +386,7 @@ function languageRows(ctx: Ctx, c: CardContent, x: number, y: number, w: number,
             w: Math.max(8 * scale, (l.percent / max) * w),
             h: 8 * scale,
             r: 4,
-            fill: C.blue,
+            fill: C.green,
         });
     });
 }
@@ -415,7 +415,7 @@ function languageBar(ctx: Ctx, c: CardContent, x: number, y: number, w: number, 
             w: Math.max(lw - 3, 2),
             h: 12 * scale,
             r: 6,
-            fill: [C.blue, C.green, C.amber, C.purple, "#db6d28"][i]!,
+            fill: [C.green, C.amber, C.purple, C.primary, "#db6d28"][i]!,
         });
         cur += lw;
     });
@@ -430,7 +430,7 @@ function languageBar(ctx: Ctx, c: CardContent, x: number, y: number, w: number, 
             x: lx + 5,
             y: y + 50 * scale,
             r: 5,
-            fill: [C.blue, C.green, C.amber, C.purple, "#db6d28"][i]!,
+            fill: [C.green, C.amber, C.purple, C.primary, "#db6d28"][i]!,
         });
         ops.push({
             t: "text",
@@ -472,7 +472,7 @@ function skyline(ctx: Ctx, c: CardContent, x: number, y: number, w: number, h: n
             w: bw,
             h: bh,
             r: Math.min(3, bw / 2),
-            fill: isPeak ? C.blue : k.total === 0 ? C.panel : C.green,
+            fill: isPeak ? C.green : k.total === 0 ? C.border : C.primary,
             alpha: isPeak || k.total === 0 ? 1 : alphaFor(k.total),
         });
     });

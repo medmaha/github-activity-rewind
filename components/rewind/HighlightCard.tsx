@@ -161,7 +161,7 @@ export function HighlightCard({
     }
 
     return (
-        <Panel>
+        <Panel data-tour="highlight-card">
             <PanelHeader
                 title="Your share card"
                 hint={size.hint}
@@ -193,16 +193,29 @@ export function HighlightCard({
                 }
             />
 
-            <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Card format">
-                {FORMATS.map((key) => (
-                    <ChoiceButton key={key} active={format === key} onClick={() => setFormat(key)}>
-                        {CARD_SIZES[key].label}
-                    </ChoiceButton>
-                ))}
+            <div
+                className="mb-3 flex justify-between gap-2 sm:gap-4"
+                role="group"
+                aria-label="Card format"
+            >
+                <div className="flex-1 flex flex-wrap gap-2 sm:gap-4">
+                    {FORMATS.map((key) => (
+                        <ChoiceButton
+                            variant="ghost"
+                            key={key}
+                            active={format === key}
+                            onClick={() => setFormat(key)}
+                        >
+                            {CARD_SIZES[key].label}
+                        </ChoiceButton>
+                    ))}
+                </div>
                 <ChoiceButton
                     active={aiVersion}
                     disabled={!hasAiCard}
-                    title={!hasAiCard ? "Generate an AI recap below to unlock the AI card." : ""}
+                    variant="ghost"
+                    className="w-max"
+                    title={!hasAiCard ? "Generate an AI recap above to unlock the AI card." : ""}
                     onClick={() => setAIVersion((p) => !p)}
                 >
                     Custom copy
