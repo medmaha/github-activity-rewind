@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink, Loader2 } from "lucide-react";
+import { CheckCircle2Icon, ExternalLink, InfoIcon, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { GhButton, GhInput } from "./primitives";
@@ -187,45 +187,48 @@ export default function GitHubForm() {
 
     return (
         <form onSubmit={onSubmit} className="surface p-4 sm:p-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <GhInput
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="username"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    name="github_username"
-                    autoComplete="username"
-                    spellCheck={false}
-                    className="flex-1 font-mono"
-                    aria-label="GitHub username"
-                />
-                <select
-                    value={year}
-                    onChange={(e) => setYear(Number(e.target.value))}
-                    aria-label="Year"
-                    className="h-10 rounded-md border w-fit border-border bg-background px-1 font-mono text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                >
-                    {YEARS.map((y) => (
-                        <option key={y} value={y}>
-                            {y}
-                        </option>
-                    ))}
-                </select>
-                <GhButton type="submit" disabled={loading} className="sm:w-36">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div data-tour="rewind-form" className="flex gap-1.5 items-center flex-1">
+                    <GhInput
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder="username"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        name="github_username"
+                        autoComplete="username"
+                        spellCheck={false}
+                        className="flex-1 font-mono h-10"
+                        aria-label="GitHub username"
+                    />
+                    <select
+                        value={year}
+                        onChange={(e) => setYear(Number(e.target.value))}
+                        aria-label="Year"
+                        className="h-10 rounded-xl border min-w-17.5 border-border bg-input px-1 font-mono text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                    >
+                        {YEARS.map((y) => (
+                            <option key={y} value={y}>
+                                {y}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <GhButton type="submit" disabled={loading} className="sm:w-36 sm:h-10!">
                     {loading ? <Loader2 className="size-4 animate-spin" /> : null}
                     {loading ? "Analyzing…" : "Run rewind"}
                 </GhButton>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
+            <div className="mt-5 max-sm:my-3 flex max-sm:flex-col sm:items-center justify-between gap-3">
+                <div className="max-sm:mt-1 max-sm:border-t max-sm:pt-3 flex items-center gap-3">
                     <GhButton
                         type="button"
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
+                        data-tour="token-toggle"
                         onClick={() => setShowToken((v) => !v)}
-                        className="px-2"
+                        className="px-2 rounded-xl bg-secondary flex-1 min-w-25 sm:min-w-36"
                     >
                         {showToken
                             ? "Hide token"
@@ -233,19 +236,31 @@ export default function GitHubForm() {
                               ? "Show token"
                               : "Use your own token"}
                     </GhButton>
-                    <span className="text-xs text-muted-foreground">
-                        {hasOwnToken ? "Using your token" : "Using the shared token"}
-                    </span>
+                    <div className="h-full flex items-center">
+                        <p className="text-xs text-muted-foreground text-nowrap">
+                            {hasOwnToken ? (
+                                <CheckCircle2Icon
+                                    size={13}
+                                    className="inline text-green-500 mr-1 mb-0.5"
+                                />
+                            ) : (
+                                <InfoIcon size={13} className="inline mr-1 mb-0.5" />
+                            )}
+                            {hasOwnToken ? "Using your token" : "Using the shared token"}
+                        </p>
+                    </div>
                 </div>
                 {data ? (
-                    <Link href="/rewind" className="text-xs text-primary hover:underline">
-                        Viewing @{data.profile.login} ({data.year}) →
-                    </Link>
+                    <div className="max-sm:border-t max-sm:pt-4 sm:flex hidden max-sm:justify-center">
+                        <Link href="/rewind" className="text-xs text-primary hover:underline">
+                            Viewing @{data.profile.login} ({data.year}) →
+                        </Link>
+                    </div>
                 ) : null}
             </div>
 
             {showToken ? (
-                <div className="mt-3 rounded-md border border-border bg-background p-3">
+                <div className="mb-3 rounded-md border border-border bg-background p-3">
                     <GhInput
                         autoFocus
                         type="password"
@@ -294,7 +309,7 @@ export default function GitHubForm() {
             ) : null}
 
             {internalExhausted ? (
-                <div className="mt-3 rounded-md border border-attention/40 bg-attention/10 p-3 text-xs">
+                <div className="mb-3 rounded-md border border-attention/40 bg-attention/10 p-3 text-xs">
                     <p className="font-medium text-foreground">
                         The shared token&apos;s limit of 2 requests per minute is used up.
                     </p>
@@ -304,6 +319,14 @@ export default function GitHubForm() {
                             ? `, or try again in about ${retryMinutes} minute${retryMinutes === 1 ? "" : "s"}.`
                             : "."}
                     </p>
+                </div>
+            ) : null}
+
+            {data ? (
+                <div className="max-sm:flex-1 max-sm:border-t max-sm:pt-4 max-sm:flex hidden max-sm:justify-center">
+                    <Link href="/rewind" className="text-xs text-primary hover:underline">
+                        Viewing @{data.profile.login} ({data.year}) →
+                    </Link>
                 </div>
             ) : null}
         </form>
