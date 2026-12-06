@@ -140,6 +140,7 @@ export type AiInsights = {
     achievementEvidence?: string[][];
     growthEvidence?: string[][];
     caveat?: string;
+    generatedAtTimestamp: number;
 };
 
 export type Chapter = {

@@ -191,6 +191,7 @@ export async function POST(request: Request) {
                 input.login,
                 input.cardContext,
             ),
+            timestamp: Date.now(),
         });
     } catch (error) {
         console.error("Insights generation failed:", error);

@@ -372,6 +372,7 @@ export function parseInsights(
         socialPosts,
         achievementEvidence: achievements.evidence,
         growthEvidence: growth.evidence,
+        generatedAtTimestamp: Number(output.generatedAtTimestamp ?? Date.now()),
         ...(caveat ? { caveat } : {}),
     };
 }
