@@ -160,3 +160,30 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-xl);
 }
+
+.rewind-fetching {
+    animation: loading-progress-bar 2s ease-in-out infinite;
+}
+
+@keyframes loading-progress-bar {
+    0% {
+        width: 0.5%;
+        left: 0%;
+        opacity: 1;
+        transform: translateX(0%);
+    }
+
+    50% {
+        width: 40%;
+        left: 50%;
+        opacity: 0.7;
+        transform: translateX(-50%);
+    }
+
+    100% {
+        width: 0.5%;
+        left: 100%;
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
