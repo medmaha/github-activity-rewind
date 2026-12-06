@@ -219,9 +219,9 @@ export function ProfileAndStatsBar({ data }: { data: RewindData }) {
                                                   : mergeRate >= 40
                                                     ? "bg-gray-500"
                                                     : mergeRate >= 25
-                                                      ? "bg-amber-500/60"
+                                                      ? "bg-attention/60"
                                                       : mergeRate >= 10
-                                                        ? "bg-amber-500/75"
+                                                        ? "bg-attention/75"
                                                         : mergeRate >= 1 && "bg-destructive",
                                         )}
                                         style={{ width: `${mergeRate}%` }}
