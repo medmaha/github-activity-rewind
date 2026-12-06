@@ -38,16 +38,16 @@ export default function TopNav() {
                     >
                         <Link
                             href={data ? "/rewind" : "/"}
-                            className="flex shrink-0 items-center gap-2"
+                            className="flex shrink-0 items-center gap-1"
                         >
-                            <Logo className="size-7" />
+                            <Logo />
                             <span
                                 className={cn(
-                                    "whitespace-nowrap text-sm font-medium tracking-tight",
+                                    "whitespace-nowrap max-md:text-sm font-medium tracking-tight",
                                     !isRoot && "hidden min-[480px]:inline",
                                 )}
                             >
-                                GitHubRewind
+                                GitHub Rewind
                             </span>
                         </Link>
 

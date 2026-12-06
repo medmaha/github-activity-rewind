@@ -1,14 +1,14 @@
 // components/Logo.tsx
 import { cn } from "@/lib/utils";
 
-export function Logo({ className }: { className?: string }) {
+export function Logo() {
     return (
-        <svg viewBox="0 0 34 35" fill="none" aria-hidden="true" className={cn("size-8 shrink-0")}>
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={cn("size-8 shrink-0")}>
             {/* Studio squircle badge */}
             <rect
                 x="1"
                 y="1"
-                width="33"
+                width="30"
                 height="30"
                 rx="8"
                 fill="#1e1f20"
