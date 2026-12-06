@@ -24,8 +24,8 @@ export default function PageData() {
 
     const tabs: { id: RewindTab; label: string }[] = [
         { id: "trends", label: "Languages & Monthly" },
-        { id: "repos", label: "Repos & Milestones" },
         { id: "compare", label: "Year over Year" },
+        { id: "repos", label: "Repos & Milestones" },
     ];
 
     return (
@@ -33,24 +33,37 @@ export default function PageData() {
             <ProfileAndStatsBar data={data} />
             <ContributionHeatmap data={data} />
 
-            <Panel className="space-y-4">
-                <StudioTabs tabs={tabs} value={tab} onChange={setTab} />
+            <Panel data-tour="rewind-tabs" className="space-y-4">
+                <div data-tour="rewind-tabs-options">
+                    <StudioTabs tabs={tabs} value={tab} onChange={setTab} />
+                </div>
 
-                {tab === "trends" ? (
-                    <div className="grid gap-6 md:grid-cols-2">
-                        <LanguagesWidget data={data} />
-                        <ActivityWidget data={data} />
-                    </div>
-                ) : null}
+                <div className="bg-background rounded-xl">
+                    {tab === "trends" ? (
+                        <div className="grid md:divide-x md:grid-cols-2">
+                            <div className="md:pr-3 md:pl-1.5">
+                                <LanguagesWidget data={data} />
+                            </div>
+                            <div className="md:pl-3">
+                                <ActivityWidget data={data} />
+                            </div>
+                        </div>
+                    ) : null}
 
-                {tab === "repos" ? (
-                    <div className="grid gap-6 md:grid-cols-2">
-                        <ReposWidget data={data} />
-                        <AchievementsWidget data={data} />
-                    </div>
-                ) : null}
+                    {tab === "compare" ? <YearComparison data={data} embedded /> : null}
 
-                {tab === "compare" ? <YearComparison data={data} embedded /> : null}
+                    {tab === "repos" ? (
+                        <div className="grid max-md:divide-y md:divide-x md:grid-cols-2">
+                            <div className="md:pr-3 md:pl-1.5">
+                                <ReposWidget data={data} />
+                            </div>
+                            <div className="bg-elevated w-full h-4 block md:hidden" />
+                            <div className="md:pl-3">
+                                <AchievementsWidget data={data} />
+                            </div>
+                        </div>
+                    ) : null}
+                </div>
             </Panel>
         </div>
     );

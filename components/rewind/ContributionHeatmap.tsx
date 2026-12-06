@@ -1,16 +1,16 @@
 "use client";
 
-import { format, parseISO } from "date-fns";
+import { addDays, format, parseISO } from "date-fns";
 import { useMemo } from "react";
 import { Panel, PanelHeader } from "./primitives";
 import { mondayIndex, toWeeks } from "@/lib/rewind-utils";
 import type { RewindData } from "@/lib/rewind-types";
 
-const CELL = 11;
-const GAP = 3;
+const CELL = 8;
+const GAP = 2;
 const STEP = CELL + GAP;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const COLORS = ["#282a2c", "#0e4429", "#006d32", "#26a641", "#39d353"];
+const COLORS = ["#8ab4f80c", "#8ab4f827", "#8ab4f862", "#8ab4f8a9", "#8ab4f8"];
 
 export function ContributionHeatmap({ data }: { data: RewindData }) {
     const cal = data.calendar;
@@ -40,6 +40,17 @@ export function ContributionHeatmap({ data }: { data: RewindData }) {
             });
         }
 
+        // const lastCell = cells.at(-1)
+        // if (lastCell) {
+        //     cells.push({
+        //         x: (weekIdx + 1) * STEP,
+        //         y: mondayIndex(lastCell.date) * STEP,
+        //         date: addDays(lastCell.date, 1).toISOString(),
+        //         count: lastCell.count + 1,
+        //         level: level(lastCell.count + 1),
+        //     });
+        // }
+
         const monthLabels = MONTHS.flatMap((name, m) => {
             const first = `${data.year}-${String(m + 1).padStart(2, "0")}-01`;
             const idx = weeks.findIndex((w) => w.end >= first);
@@ -52,7 +63,7 @@ export function ContributionHeatmap({ data }: { data: RewindData }) {
     if (!cal || !grid) return null;
 
     return (
-        <Panel>
+        <Panel data-tour="heatmap">
             <PanelHeader
                 title="Contribution graph"
                 hint={`${cal.totalContributions.toLocaleString("en-US")} contributions in ${data.year}`}
@@ -60,7 +71,7 @@ export function ContributionHeatmap({ data }: { data: RewindData }) {
             <div className="overflow-x-auto pb-1">
                 <svg
                     viewBox={`0 0 ${grid.width} ${7 * STEP + 20}`}
-                    className="min-w-[680px] w-full h-auto"
+                    className="min-w-170 w-full h-auto"
                     role="img"
                     aria-label={`Contribution heatmap for ${data.year}`}
                 >
@@ -69,7 +80,7 @@ export function ContributionHeatmap({ data }: { data: RewindData }) {
                             key={m.name}
                             x={m.x}
                             y={10}
-                            fontSize={10}
+                            fontSize={6.5}
                             fill="var(--muted-foreground)"
                         >
                             {m.name}

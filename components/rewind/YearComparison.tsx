@@ -37,7 +37,7 @@ function ComparisonRow({
 
     return (
         <tr className="border-b border-border last:border-0 hover:bg-elevated/40">
-            <th scope="row" className="py-3 pr-4 text-left font-medium text-foreground">
+            <th scope="row" className="py-3 px-4 text-left font-medium text-foreground">
                 {label}
                 <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
                     {description}
@@ -49,7 +49,7 @@ function ComparisonRow({
             <td className="whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums">
                 {nf(current)}
             </td>
-            <td className="whitespace-nowrap py-3 pl-3 text-right">
+            <td className="whitespace-nowrap py-3 px-3 text-right">
                 <Chip tone={tone}>
                     <TrendIcon aria-hidden="true" className="size-3" />
                     {change}
@@ -121,15 +121,17 @@ export function YearComparison({ data, embedded }: { data: RewindData; embedded?
 
     const content = (
         <>
-            <PanelHeader title="Year over year" hint="Contribution activity by category" />
+            <div className="px-3 py-2">
+                <PanelHeader title="Year over year" hint="Contribution activity by category" />
+            </div>
             <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] border-collapse text-sm">
-                    <caption className="caption-bottom pt-3 text-left text-xs text-muted-foreground">
+                <table className="w-full min-w-160 border-collapse text-sm">
+                    <caption className="caption-bottom p-3 border-t text-left text-xs text-muted-foreground">
                         {period}
                     </caption>
                     <thead>
                         <tr className="border-b border-border text-xs text-muted-foreground">
-                            <th scope="col" className="py-2 pr-4 text-left font-medium">
+                            <th scope="col" className="py-2 px-4 text-left font-medium">
                                 Metric
                             </th>
                             <th scope="col" className="px-3 py-2 text-right font-medium">
@@ -138,7 +140,7 @@ export function YearComparison({ data, embedded }: { data: RewindData; embedded?
                             <th scope="col" className="px-3 py-2 text-right font-medium">
                                 {data.year}
                             </th>
-                            <th scope="col" className="py-2 pl-3 text-right font-medium">
+                            <th scope="col" className="py-2 px-3 text-right font-medium">
                                 Change
                             </th>
                         </tr>
