@@ -160,7 +160,7 @@ export function StoryView({ data }: { data: RewindData }) {
             className="grid gap-3 md:grid-cols-[230px_1fr] lg:grid-cols-[280px_1fr]"
         >
             {/* Left rail: Chapter selector */}
-            <Panel className="p-2 max-sm:p-1!">
+            <Panel className="max-md:hidden max-lg:p-2! xl:p-5!">
                 <ul className="space-y-1">
                     {chapters.map((c, i) => {
                         const isSelected = i === activeIdx;
