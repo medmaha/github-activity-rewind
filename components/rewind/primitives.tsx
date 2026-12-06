@@ -129,7 +129,7 @@ export function StudioTabs<T extends string>({
     return (
         <div
             role="tablist"
-            className="inline-flex flex-wrap items-center gap-1 max-w-max rounded-2xl sm:rounded-full border border-border bg-background p-1"
+            className="inline-flex flex-wrap items-center gap-1 sm:w-max rounded-2xl md:rounded-full border border-border bg-background p-1"
         >
             {tabs.map((tab) => {
                 const active = tab.id === value;
@@ -142,7 +142,7 @@ export function StudioTabs<T extends string>({
                         aria-selected={active}
                         onClick={() => onChange(tab.id)}
                         className={cn(
-                            "cursor-pointer text-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
+                            "cursor-pointer flex-1 text-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed",
                             active
                                 ? "bg-elevated text-foreground"
                                 : "text-muted-foreground hover:text-foreground",
