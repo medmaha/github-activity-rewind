@@ -18,15 +18,28 @@ const NAV_LINKS = [
 ] as const;
 
 export default function TopNav() {
-    const { data } = useRewindStore();
+    const { data, status } = useRewindStore();
     const pathname = usePathname();
     const router = useRouter();
     const startTour = useWalkthroughStore((s) => s.start);
     const openGuide = () => startTour(data || pathname === "/d" ? "full" : "launcher", 0);
 
     const isRoot = pathname === "/";
+    const loading = status === "loading";
     return (
-        <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+        <header
+            aria-busy={loading}
+            className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md"
+        >
+            {loading ? (
+                <div
+                    role="progressbar"
+                    aria-label="Fetching GitHub activity"
+                    className="absolute inset-x-0 -bottom-px h-0.5 overflow-hidden bg-primary/15"
+                >
+                    <div className="rewind-fetching absolute h-full rounded-r-full bg-primary" />
+                </div>
+            ) : null}
             <div className="mx-auto max-w-6xl px-3 sm:px-6">
                 {/* Top row: Brand + Context + Action */}
                 <div className="flex h-13 items-center justify-between gap-2 md:h-14 md:gap-3">

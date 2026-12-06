@@ -7,6 +7,7 @@ import { CheckCircle2Icon, ExternalLink, InfoIcon, Loader2 } from "lucide-react"
 import { toast } from "sonner";
 
 import { GhButton, GhInput } from "./primitives";
+import { cn } from "@/lib/utils";
 import { useRewindStore } from "@/store/rewind-store";
 import { rewindInputSchema } from "@/lib/rewind-schemas";
 import { fetchRewindRaw } from "@/lib/github.api";
@@ -155,6 +156,7 @@ export default function GitHubForm() {
 
     async function onSubmit(event: React.FormEvent) {
         event.preventDefault();
+        if (loading) return;
         if (!username.trim()) {
             toast.error("Enter a GitHub username");
             return;
@@ -186,7 +188,11 @@ export default function GitHubForm() {
     }
 
     return (
-        <form onSubmit={onSubmit} className="surface p-4 sm:p-6">
+        <form
+            onSubmit={onSubmit}
+            aria-busy={loading}
+            className={cn("surface p-4 sm:p-6 transition-opacity", loading && "opacity-80")}
+        >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <div data-tour="rewind-form" className="flex gap-1.5 items-center flex-1">
                     <GhInput
@@ -198,6 +204,7 @@ export default function GitHubForm() {
                         name="github_username"
                         autoComplete="username"
                         spellCheck={false}
+                        disabled={loading}
                         className="flex-1 font-mono h-10"
                         aria-label="GitHub username"
                     />
@@ -205,7 +212,8 @@ export default function GitHubForm() {
                         value={year}
                         onChange={(e) => setYear(Number(e.target.value))}
                         aria-label="Year"
-                        className="h-10 rounded-xl border min-w-17.5 border-border bg-input px-1 font-mono text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                        disabled={loading}
+                        className="h-10 rounded-xl border min-w-17.5 border-border bg-input px-1 font-mono text-sm focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {YEARS.map((y) => (
                             <option key={y} value={y}>
@@ -269,6 +277,7 @@ export default function GitHubForm() {
                         onChange={(e) => setToken(e.target.value)}
                         placeholder="github_pat_… (fine-grained, read-only)"
                         autoComplete="off"
+                        disabled={loading}
                         className="font-mono"
                         aria-label="GitHub fine-grained personal access token"
                     />
