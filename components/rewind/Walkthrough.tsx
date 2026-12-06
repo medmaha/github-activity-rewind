@@ -338,12 +338,12 @@ export function Walkthrough() {
     if (!open) {
         if (hasSeenTour(pathname)) return null;
         return (
-            <div className="fixed ring-2 ring-primary ring-offset-1 bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-full border border-border-strong bg-card/95 py-1.5 pl-3.5 pr-1.5 shadow-xl backdrop-blur-md">
-                <Compass className="size-4 text-primary shrink-0" />
-                <span className="text-xs text-foreground">New here?</span>
+            <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-full border border-primary/60 bg-card/95 py-1.5 pl-3.5 pr-1.5 shadow-xl ring-1 ring-primary/20 ring-offset-2 ring-offset-background backdrop-blur-md">
+                <Compass className="size-3.5 text-primary shrink-0" />
+                <span className="text-[11px] text-foreground">New here?</span>
                 <GhButton
                     size="sm"
-                    className="h-7 px-3 text-xs"
+                    className="h-6 px-2 text-xs"
                     onClick={() => {
                         start("launcher", 0);
                     }}
