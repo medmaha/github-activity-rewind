@@ -1,6 +1,7 @@
 import { Chip, Panel, PanelHeader } from "./primitives";
 import { COVERAGE_LEVELS, buildCoverage, type CoverageLevel } from "@/lib/coverage";
 import type { RewindData } from "@/lib/rewind-types";
+import { Badge } from "../ui/badge";
 
 const TONE: Record<CoverageLevel, "success" | "primary" | "attention" | "done" | "default"> = {
     verified: "success",
@@ -24,13 +25,14 @@ export function CoveragePanel({ data }: { data: RewindData }) {
                 title="Data coverage"
                 hint="Data sources and completeness for this rewind."
                 action={
-                    <Chip tone={coverage.mode === "limited" ? "attention" : "success"}>
+                    <Badge variant={"outline"} className="border-0 p-0 text-sm">
+                        {/* <strong>Mode:</strong> &nbsp;  */}
                         {coverage.headline}
-                    </Chip>
+                    </Badge>
                 }
             />
             <p className="mb-2 text-xs text-muted-foreground">{summary}</p>
-            <ul className="divide-y divide-border">
+            <ul className="divide-y divide-border bg-background p-2 rounded-3xl">
                 {coverage.items.map((item) => (
                     <li
                         key={item.id}

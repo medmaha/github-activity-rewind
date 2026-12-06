@@ -155,7 +155,7 @@ export function StoryView({ data }: { data: RewindData }) {
     const active = chapters[activeIdx]!;
 
     return (
-        <div className="grid gap-3 lg:grid-cols-[280px_1fr]">
+        <div data-tour="story-chapters" className="grid gap-3 lg:grid-cols-[280px_1fr]">
             {/* Left rail: Chapter selector */}
             <Panel className="p-2">
                 <ul className="space-y-1">
@@ -199,77 +199,82 @@ export function StoryView({ data }: { data: RewindData }) {
             </Panel>
 
             {/* Right stage: Active chapter inspector */}
-            <Panel className="flex flex-col justify-between gap-5">
-                <div>
-                    <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs text-muted-foreground">
-                            Chapter {activeIdx + 1} of {chapters.length} · {active.title}
-                        </span>
-                        <div className="flex items-center gap-1">
-                            <GhButton
-                                variant="ghost"
-                                size="sm"
-                                className="size-8 p-0"
-                                disabled={activeIdx === 0}
-                                onClick={() => setSelectedIdx((i) => Math.max(0, i - 1))}
-                                aria-label="Previous chapter"
-                            >
-                                <ChevronLeft className="size-4" />
-                            </GhButton>
-                            <GhButton
-                                variant="ghost"
-                                size="sm"
-                                className="size-8 p-0"
-                                disabled={activeIdx === chapters.length - 1}
-                                onClick={() =>
-                                    setSelectedIdx((i) => Math.min(chapters.length - 1, i + 1))
-                                }
-                                aria-label="Next chapter"
-                            >
-                                <ChevronRight className="size-4" />
-                            </GhButton>
-                        </div>
-                    </div>
-
-                    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                        <h2 className="text-balance text-xl font-medium sm:text-2xl">
-                            {active.headline}
-                        </h2>
-                        <div className="shrink-0 sm:text-right">
-                            <p className="font-mono text-3xl font-medium tabular-nums text-primary">
-                                {active.stat.value}
-                            </p>
-                            <p className="text-xs text-muted-foreground">{active.stat.label}</p>
-                        </div>
-                    </div>
-
-                    {active.detail ? (
-                        <p className="mt-2 text-sm text-muted-foreground">{active.detail}</p>
-                    ) : null}
-
-                    {active.evidence.length ? (
-                        <div className="mt-4 flex flex-wrap gap-2">
-                            {active.evidence.map((e) => (
-                                <a
-                                    key={e.url}
-                                    href={e.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-inset px-3 py-1 text-xs text-primary hover:bg-elevated"
+            <div className="">
+                <Panel className="flex flex-col justify-between gap-5">
+                    <div>
+                        <div className="flex items-start justify-between gap-2">
+                            <div className="shrink-0">
+                                <p className="font-mono text-3xl font-medium tabular-nums text-primary">
+                                    {active.stat.value}
+                                </p>
+                                <p className="text-xs text-muted-foreground">{active.stat.label}</p>
+                            </div>
+                            <div className="flex items-center gap-1">
+                                <GhButton
+                                    variant="ghost"
+                                    size="sm"
+                                    className="size-8 p-0"
+                                    disabled={activeIdx === 0}
+                                    onClick={() => setSelectedIdx((i) => Math.max(0, i - 1))}
+                                    aria-label="Previous chapter"
                                 >
-                                    {e.label} <ExternalLink className="size-3" />
-                                </a>
-                            ))}
+                                    <ChevronLeft className="size-4" />
+                                </GhButton>
+                                <GhButton
+                                    variant="ghost"
+                                    size="sm"
+                                    className="size-8 p-0"
+                                    disabled={activeIdx === chapters.length - 1}
+                                    onClick={() =>
+                                        setSelectedIdx((i) => Math.min(chapters.length - 1, i + 1))
+                                    }
+                                    aria-label="Next chapter"
+                                >
+                                    <ChevronRight className="size-4" />
+                                </GhButton>
+                            </div>
                         </div>
-                    ) : null}
-                </div>
 
-                {active.weekdays ? (
-                    <WeekdayChart chapter={active} />
-                ) : (
-                    <WeekRibbon calendar={data.calendar} chapter={active} />
-                )}
-            </Panel>
+                        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                            <h2 className="text-balance text-xl font-medium sm:text-2xl">
+                                {active.headline}
+                            </h2>
+                        </div>
+
+                        {active.detail ? (
+                            <p className="mt-2 text-sm text-muted-foreground">{active.detail}</p>
+                        ) : null}
+
+                        {active.evidence.length ? (
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {active.evidence.map((e) => (
+                                    <a
+                                        key={e.url}
+                                        href={e.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-inset px-3 py-1 text-xs text-primary hover:bg-elevated"
+                                    >
+                                        {e.label} <ExternalLink className="size-3" />
+                                    </a>
+                                ))}
+                            </div>
+                        ) : null}
+                    </div>
+
+                    {active.weekdays ? (
+                        <WeekdayChart chapter={active} />
+                    ) : (
+                        <WeekRibbon calendar={data.calendar} chapter={active} />
+                    )}
+
+                    <div className="">
+                        <div className="font-mono text-xs text-muted-foreground">
+                            Chapter {activeIdx + 1} of {chapters.length} · {active.title}
+                        </div>
+                    </div>
+                </Panel>
+            </div>
         </div>
     );
 }
