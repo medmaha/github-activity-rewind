@@ -200,7 +200,7 @@ export function ProfileAndStatsBar({ data }: { data: RewindData }) {
                         <dd className="mt-2 flex items-baseline gap-1.5 font-mono text-2xl font-medium tabular-nums">
                             <span>{nf(t.prsMerged)}</span>
                             <span className="text-xs font-normal text-muted-foreground">
-                                / {nf(t.prs)} opened
+                                initiated out of {nf(t.prs)} (prs)
                             </span>
                         </dd>
                     </div>
@@ -254,7 +254,7 @@ export function ProfileAndStatsBar({ data }: { data: RewindData }) {
                         <dd className="mt-2 flex items-baseline gap-1.5 font-mono text-2xl font-medium tabular-nums">
                             <span>{t.longestStreak}d</span>
                             <span className="text-xs font-normal text-muted-foreground">
-                                across {nf(t.activeDays)}d
+                                across {nf(t.activeDays)} days
                             </span>
                         </dd>
                     </div>
