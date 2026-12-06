@@ -100,7 +100,16 @@ function Radar({ axes, className }: { className?: string; axes: FingerprintAxis[
 
 export function FingerprintPanel({ data }: { data: RewindData }) {
     const fp = buildFingerprint(data);
-    if (!fp) return null;
+    if (!fp)
+        return (
+            <Panel>
+                <PanelHeader title="No fingerprint yet" />
+                <p className="text-sm text-muted-foreground">
+                    This rewind does not include enough contribution activity to generate a
+                    developer fingerprint.
+                </p>
+            </Panel>
+        );
 
     return (
         <Panel>
