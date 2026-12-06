@@ -9,10 +9,10 @@ It is a personal project, not an official GitHub product. It is released under t
 - Summarizes a profile, repositories, commits, pull requests, issues, reviews, stars, languages, and activity streaks.
 - Compares contribution-calendar activity with the previous year, using the same year-to-date period for the current year.
 - Builds specific, verifiable story chapters from the contribution calendar, including standout days and busiest months.
-- Shows a data coverage panel that says where each number comes from and how far to trust it.
-- Builds a rule-based developer fingerprint (a five-axis shape plus traits). Every trait shows the rule it passed and the numbers behind it.
+- Shows a data coverage panel on `/stories` that says where each number comes from and how far to trust it.
+- Shows a five-axis developer fingerprint, with traits supported by the underlying numbers.
 - Builds a share card straight from your data (persona, three stats chosen for you, your fingerprint radar and a weekly skyline) in a link-preview and a feed-post format, with copy, download and share buttons.
-- Adds an optional AI voice (professional, playful or roast) that rewrites the card's persona and hook and writes an evidence-backed narrative.
+- Adds optional AI-generated insights, highlight-card copy and platform-ready social captions in professional, playful or roast tones.
 - Writes share captions that match the card, with or without the AI voice.
 - Saves your latest rewind in your browser so you can return to it after a reload.
 - Includes a page where you can inspect and clear the data GithubRewind has saved in that browser.
@@ -22,12 +22,12 @@ It is a personal project, not an official GitHub product. It is released under t
 
 After you run a rewind, the navigation links take you to:
 
-| Page        | What you will find                                                                                              |
-| ----------- | --------------------------------------------------------------------------------------------------------------- |
-| `/rewind`   | Profile, activity totals, year-over-year comparison, repositories, languages, achievements, and data coverage   |
-| `/stories`  | Developer fingerprint, then factual chapters computed from the contribution calendar, with links back to GitHub |
-| `/insights` | Share card (works without AI), optional AI voice, and matching share captions                                   |
-| `/d`        | A view of the saved browser record and a control to clear it                                                    |
+| Page        | What you will find                                                                                 |
+| ----------- | -------------------------------------------------------------------------------------------------- |
+| `/rewind`   | Profile, activity totals, year-over-year comparison, repositories, languages, and achievements     |
+| `/stories`  | Developer fingerprint, data coverage, and factual chapters computed from the contribution calendar |
+| `/insights` | Share card (works without AI), optional AI voice, and matching share captions                      |
+| `/d`        | A view of the saved browser record and a control to clear it                                       |
 
 ## Run it locally
 
@@ -51,7 +51,7 @@ Configure `INTERNAL_GITHUB_API_TOKEN` as a Cloudflare secret (or in `.env.local`
 Start the development server with the Cloudflare bindings used by the app:
 
 ```bash
-pnpm dev:vinext
+pnpm dev
 ```
 
 Then open [http://localhost:3232](http://localhost:3232).
@@ -64,14 +64,13 @@ GitHub does not expose every kind of activity through one API. What GithubRewind
 
 - The full-year contribution calendar needs an authenticated GitHub request. Without it, the app falls back to the public events feed, which only covers roughly the last 90 days.
 - The data coverage panel on `/stories` labels each figure as verified, approximate, partial, estimated, or unavailable.
-- The developer fingerprint is rule-based, not AI. Its traits are thresholds on calendar and total numbers, and each one lists its rule.
 - Year-over-year comparisons and story chapters need the contribution calendar. When rewinding the current year, the comparison uses the same dates from the previous year rather than comparing a partial year with a full one.
 - Private contributions appear only when GitHub makes them visible in the profile contribution calendar. Private repository details are only fetched when the token belongs to the account being analyzed.
 - Some totals use GitHub search results or public events and may not line up perfectly with the contribution calendar.
 - Lines of code is a rough estimate based on repository size, not a count of lines changed during the selected year.
-- Story chapters are calculated from calendar data. They describe patterns in the numbers; they do not explain why those patterns happened.
+- Story chapters are derived from the contribution calendar and describe observed activity patterns, not their causes.
 - AI insights are generated text and can be inaccurate. Give the recap a read before sharing it.
-- The share card's persona, stats, radar and skyline come from rules over your numbers, not from the AI. The AI only changes the persona and hook wording. The roast tone teases only numbers in your data, but read it before you post.
+- The share card's numeric stats and fingerprint are computed from GitHub data; AI generates its descriptive copy. Review generated text before posting.
 
 ## Data and tokens
 
