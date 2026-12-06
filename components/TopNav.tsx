@@ -9,6 +9,7 @@ import { useWalkthroughStore } from "@/store/walkthrough-store";
 import { useRewindStore } from "@/store/rewind-store";
 import { GhButton } from "./rewind/primitives";
 import { cn } from "@/lib/utils";
+import { Logo } from "./Logo";
 
 const NAV_LINKS = [
     { href: "/rewind", label: "Overview", icon: BarChart3 },
@@ -39,9 +40,7 @@ export default function TopNav() {
                             href={data ? "/rewind" : "/"}
                             className="flex shrink-0 items-center gap-2"
                         >
-                            <span className="grid size-7 place-items-center overflow-hidden rounded-full bg-white">
-                                <Image src="/logo.png" alt="" width={24} height={24} priority />
-                            </span>
+                            <Logo className="size-7" />
                             <span
                                 className={cn(
                                     "whitespace-nowrap text-sm font-medium tracking-tight",
