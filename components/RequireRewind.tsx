@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { JSX, useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import { useRewindStore } from "@/store/rewind-store";
+import { RewindData } from "@/lib/rewind-types";
 
-export function RequireRewind({ children }: { children: ReactNode }) {
+export function RequireRewind({
+    render,
+}: {
+    render: (props: { data: RewindData }) => JSX.Element;
+}) {
     const router = useRouter();
     const data = useRewindStore((state) => state.data);
     const hydrated = useRewindStore((state) => state.hydrated);
@@ -16,5 +21,5 @@ export function RequireRewind({ children }: { children: ReactNode }) {
 
     if (!hydrated || !data) return null;
 
-    return children;
+    return render({ data });
 }
