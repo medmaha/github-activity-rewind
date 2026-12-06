@@ -187,3 +187,71 @@
         transform: translateX(0);
     }
 }
+
+.progress-spinner {
+    --hue: 223;
+}
+
+.progress-spinner__worm1,
+.progress-spinner__worm2 {
+    animation-duration: 3s;
+    animation-iteration-count: infinite;
+}
+
+.progress-spinner__worm1 {
+    animation-name: progress-spinner-worm1;
+}
+
+.progress-spinner__worm2 {
+    animation-name: progress-spinner-worm2;
+    visibility: hidden;
+}
+
+/* Animtions */
+@keyframes progress-spinner-worm1 {
+    from {
+        animation-timing-function: ease-in-out;
+        stroke-dashoffset: -87.96;
+    }
+
+    20% {
+        animation-timing-function: ease-in;
+        stroke-dashoffset: 0;
+    }
+
+    60% {
+        stroke-dashoffset: -791.68;
+        visibility: visible;
+    }
+
+    60.1%,
+    to {
+        stroke-dashoffset: -791.68;
+        visibility: hidden;
+    }
+}
+
+@keyframes progress-spinner-worm2 {
+    from,
+    60% {
+        stroke-dashoffset: -87.96;
+        visibility: hidden;
+    }
+
+    60.1% {
+        animation-timing-function: cubic-bezier(0, 0, 0.5, 0.75);
+        stroke-dashoffset: -87.96;
+        visibility: visible;
+    }
+
+    77% {
+        animation-timing-function: cubic-bezier(0.5, 0.25, 0.5, 0.88);
+        stroke-dashoffset: -340;
+        visibility: visible;
+    }
+
+    to {
+        stroke-dashoffset: -669.92;
+        visibility: visible;
+    }
+}
