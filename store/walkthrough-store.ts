@@ -1,9 +1,9 @@
 import { create } from "zustand";
 
-export const TOUR_STORAGE_KEY = "githubrewind.tour.v1";
+export const TOUR_STORAGE_KEY = "githubrewind.tour";
 
 type WalkthroughState = {
-    open: boolean;
+    open?: boolean;
     stepIndex: number;
     mode: "launcher" | "full";
     start: (mode: "launcher" | "full", stepIndex?: number) => void;
@@ -32,7 +32,6 @@ export function markTourSeen(pathname: string) {
 }
 
 export const useWalkthroughStore = create<WalkthroughState>((set) => ({
-    open: false,
     stepIndex: 0,
     mode: "full",
     start: (mode, stepIndex = 0) => set({ open: true, mode, stepIndex }),

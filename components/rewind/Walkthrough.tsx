@@ -336,7 +336,7 @@ export function Walkthrough() {
 
     // Non-blocking home nudge for brand-new users
     if (!open) {
-        // if (hasSeenTour(pathname)) return null;
+        if (hasSeenTour(pathname)) return null;
         return (
             <div className="fixed ring-2 ring-primary ring-offset-1 bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-full border border-border-strong bg-card/95 py-1.5 pl-3.5 pr-1.5 shadow-xl backdrop-blur-md">
                 <Compass className="size-4 text-primary shrink-0" />
@@ -354,7 +354,7 @@ export function Walkthrough() {
                     type="button"
                     aria-label="Dismiss tour prompt"
                     onClick={() => {
-                        markTourSeen(pathname);
+                        close(pathname, true);
                     }}
                     className="grid size-7 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-elevated hover:text-foreground"
                 >
