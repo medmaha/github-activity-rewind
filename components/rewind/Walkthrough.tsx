@@ -147,9 +147,11 @@ const FULL_STEPS: TourStep[] = [
         id: "copy-saved-data",
         route: "/d",
         target: '[data-tour="copy-saved-data"]',
-        section: "Copy JSON data",
-        title: "",
-        description: "",
+        section: "Saved data",
+        title: "Copy your saved record",
+        description:
+            "Copy the app-owned saved rewind and AI summary as JSON. GitHub tokens are never included.",
+        requiresSavedRecord: true,
     },
     {
         id: "saved-data-clear",
@@ -169,26 +171,48 @@ function clamp(value: number, min: number, max: number) {
     return Math.min(Math.max(value, min), Math.max(min, max));
 }
 
+function isTourTargetVisible(element: Element): boolean {
+    if (!element.isConnected || element.getClientRects().length === 0) return false;
+
+    for (let ancestor: Element | null = element; ancestor; ancestor = ancestor.parentElement) {
+        const style = window.getComputedStyle(ancestor);
+        if (
+            style.display === "none" ||
+            style.visibility === "hidden" ||
+            style.visibility === "collapse" ||
+            Number(style.opacity) === 0 ||
+            ancestor.getAttribute("aria-hidden") === "true"
+        ) {
+            return false;
+        }
+    }
+
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+}
+
 export function Walkthrough() {
     const pathname = usePathname();
-    const { data, insights, username, year } = useRewindStore();
+    const { data, hydrated, insights, username, year } = useRewindStore();
     const hasSavedRecord = Boolean(
         data || insights || username || year !== new Date().getUTCFullYear(),
     );
     const { open, stepIndex, start, close, setStepIndex } = useWalkthroughStore();
 
     const [rect, setRect] = useState<Rect | null>(null);
+    const [targetUnavailable, setTargetUnavailable] = useState(false);
     const [isMobile, setIsMobile] = useState(false);
     const cardRef = useRef<HTMLDivElement>(null);
 
     const steps = useMemo(() => {
+        if (!hydrated) return [];
         return FULL_STEPS.filter(
             (s) =>
                 s.route === pathname &&
                 (!s.requiresCalendar || Boolean(data?.calendar)) &&
                 (!s.requiresSavedRecord || hasSavedRecord),
         );
-    }, [data?.calendar, hasSavedRecord, pathname]);
+    }, [data?.calendar, hasSavedRecord, hydrated, pathname]);
 
     const safeIndex = Math.min(stepIndex, Math.max(0, steps.length - 1));
     const step = steps[safeIndex];
@@ -206,20 +230,25 @@ export function Walkthrough() {
             setRect(null);
             return;
         }
-        const r = el.getBoundingClientRect();
-        if (r.width === 0 && r.height === 0) {
+        if (!isTourTargetVisible(el)) {
             setRect(null);
+            setTargetUnavailable(true);
             return;
         }
+        const r = el.getBoundingClientRect();
         setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
+        setTargetUnavailable(false);
     }, []);
 
     useEffect(() => {
         if (!open || !step) {
             setRect(null);
+            setTargetUnavailable(false);
             return;
         }
 
+        setRect(null);
+        setTargetUnavailable(false);
         step.beforeEnter?.();
 
         let cancelled = false;
@@ -246,12 +275,17 @@ export function Walkthrough() {
 
         const find = () => {
             if (cancelled) return;
-            const el = document.querySelector(step.target);
+            const el = Array.from(document.querySelectorAll(step.target)).find(isTourTargetVisible);
             if (el) {
                 attach(el);
             } else if (attempts < 40) {
                 attempts++;
                 setTimeout(find, 50);
+            } else {
+                console.warn(
+                    `Walkthrough target for "${step.id}" is missing or not visible: ${step.target}`,
+                );
+                setTargetUnavailable(true);
             }
         };
 
@@ -375,11 +409,7 @@ export function Walkthrough() {
             <div
                 aria-hidden="true"
                 onClick={() => close(pathname, true)}
-                className={
-                    rect
-                        ? "fixed inset-0 z-40 bg-transparent"
-                        : "fixed inset-0 z-40 bg-black/65 backdrop-blur-[1px]"
-                }
+                className="fixed inset-0 z-40 bg-transparent"
             />
 
             {/* Spotlight cutout */}
@@ -435,6 +465,12 @@ export function Walkthrough() {
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                     {step.description}
                 </p>
+                {targetUnavailable ? (
+                    <p role="status" className="mt-2 text-xs text-attention">
+                        This section isn&apos;t visible right now. You can continue to the next
+                        step.
+                    </p>
+                ) : null}
 
                 {/* Step progress pills + actions */}
                 <div className="mt-4 flex items-center justify-between gap-3">
